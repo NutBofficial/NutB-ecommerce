@@ -1,0 +1,10 @@
+{
+  "description": "Shop a curated range of nuts and honey products through a polished ecommerce experience with product browsing and an easy online purchasing journey.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
