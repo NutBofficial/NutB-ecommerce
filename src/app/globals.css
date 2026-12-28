@@ -6,7 +6,7 @@
   --font-display: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
   --color-ink: #101046;
   --color-cobalt: #0b30cd;
-  --color-honey: #ffc928;
+  --color-honey: #f0af08;
   --color-cream: #faf7ee;
 }
 
@@ -19,26 +19,62 @@
   to { transform: translateX(-50%); }
 }
 
+@keyframes announcement-slide {
+  0%, 25% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(-100vw);
+    opacity: 1;
+  }
+  50.01% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+  51%, 75% {
+    transform: translateX(100vw);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes section-rise {
-  from { opacity: .84; translate: 0 26px; }
-  to { opacity: 1; translate: 0 0; }
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @utility section-reveal {
-  @supports (animation-timeline: view()) {
-    animation: section-rise cubic-bezier(.22, 1, .36, 1) both;
-    animation-timeline: view();
-    animation-range: entry var(--reveal-start, 0%) entry var(--reveal-end, 70%);
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @keyframes pop {
   45% { transform: scale(1.25); }
+}
+
+@keyframes bee-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
 }
 
 @keyframes drawer {
@@ -65,30 +101,14 @@
     outline-offset: 2px;
   }
 
-  @media (min-width: 768px) {
-    html {
-      scrollbar-width: thin;
-      scrollbar-color: #ffc928 #101046;
-    }
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
 
-    ::-webkit-scrollbar {
-      width: 11px;
-      height: 11px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #101046;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #ffc928;
-      border-radius: 9999px;
-      border: 2px solid #101046;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: #ffde55;
-    }
+  ::-webkit-scrollbar {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

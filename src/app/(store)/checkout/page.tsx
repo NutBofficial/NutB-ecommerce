@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Script from 'next/script'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState, type FormEvent } from 'react'
-import { ArrowRight, CreditCard, MessageCircle, ShieldCheck } from 'lucide-react'
+import { CreditCard, MessageCircle, ShieldCheck } from 'lucide-react'
 import {
   blueButton,
   display,
@@ -219,7 +219,7 @@ function CheckoutInner() {
 
         {count === 0 ? (
           <Link className={goldButton} href="/shop">
-            Your bag is empty. Shop now <ArrowRight size={18} />
+            Your bag is empty. Shop now
           </Link>
         ) : (
           <div className="grid min-w-0 gap-6 text-ink md:grid-cols-[1.15fr_.85fr]">
@@ -411,7 +411,6 @@ function CheckoutInner() {
                   : paymentMethod === 'razorpay'
                     ? `Pay ${rupees(grandTotal)} with Razorpay`
                     : `Place WhatsApp Order · ${rupees(grandTotal)}`}
-                <ArrowRight size={18} />
               </button>
 
               <p className="flex items-center justify-center gap-2 text-xs font-semibold text-[#514d67]">

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Check, Package } from 'lucide-react'
+import { Check, Package } from 'lucide-react'
 import {
   blueButton,
   display,
@@ -70,7 +70,7 @@ export default async function OrderSuccessPage({
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/shop" className={blueButton}>
-            Back to the shop <ArrowRight size={18} />
+            Back to the shop
           </Link>
           <Link
             href={`/track-order?ref=${encodeURIComponent(reference)}${token ? `&token=${encodeURIComponent(token)}` : ''}`}

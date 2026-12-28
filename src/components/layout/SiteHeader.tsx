@@ -13,7 +13,6 @@ import {
   Search,
   ShoppingBag,
   Trash2,
-  User,
   X,
 } from 'lucide-react'
 import {
@@ -22,8 +21,6 @@ import {
   iconButton,
   Photo,
   rupees,
-  SparkSvg,
-  wrap,
 } from '@/components/common/FigmaArtwork'
 import { useStore } from '@/components/common/StoreProvider'
 import type { ProductDTO } from '@/types'
@@ -126,42 +123,54 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
     }
   }, [modal, wishlistIds.length])
 
-  const isDrawer = modal === 'bag' || modal === 'menu'
-  const isPopup = modal === 'search' || modal === 'wishlist'
+  const isDrawer = modal === 'bag' || modal === 'menu' || modal === 'wishlist'
+  const isPopup = modal === 'search'
 
   return (
     <>
       <header className="relative z-30">
-        <div className="flex min-h-7 flex-wrap items-center justify-center gap-x-2 bg-ink px-4 py-0.5 text-center text-xs font-bold text-white sm:min-h-9 sm:py-1 sm:text-sm">
-          <span className="text-honey">
-            <SparkSvg size={12} />
-          </span>
-          {announcement || 'Free delivery on orders over ₹699'}
-          <span className="text-honey">
-            <SparkSvg size={12} />
-          </span>
+        <div className="relative flex min-h-7 items-center justify-center overflow-hidden bg-ink px-4 py-0.5 text-center text-xs font-bold text-white sm:min-h-9 sm:py-1 sm:text-sm">
+          <div className="flex items-center justify-center whitespace-nowrap motion-safe:animate-[announcement-slide_5s_ease-in-out_infinite]">
+            {announcement || 'Free delivery on orders over ₹699'}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden items-center justify-center whitespace-nowrap px-4 motion-safe:flex motion-safe:animate-[announcement-slide_5s_ease-in-out_-2.5s_infinite]"
+          >
+            {announcement || 'Free delivery on orders over ₹699'}
+          </div>
         </div>
 
         <div className="absolute inset-x-0 top-full z-30 bg-transparent text-ink">
           <img
-            src="/images/Glossy-Golden3.png"
+            src="/images/honey-drip-v3.svg"
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="pointer-events-none absolute top-0 left-0 -z-10 h-85 w-full object-cover object-bottom select-none sm:h-85 md:h-120"
+            className="pointer-events-none absolute top-0 left-0 -z-10 h-40 w-full object-cover object-bottom select-none sm:h-44 xl:h-auto"
           />
-          <div className={`${wrap} relative z-10 grid min-h-[69px] grid-cols-[1fr_auto_1fr] items-center`}>
-            <Link
-              href="/"
-              aria-label="NUTB home"
-              className="flex min-h-10 w-fit items-center"
-            >
-              <Photo
-                src="/images/logo/NUTB-logo1.png"
-                alt="NUTB"
-                className="w-[115px] object-contain sm:w-[120px]"
-              />
-            </Link>
+          <div className="mx-auto relative z-10 grid min-h-[69px] w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-2.5 sm:px-10 lg:px-16">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setModal('menu')}
+                aria-label="Open menu"
+                className={iconButton}
+              >
+                <Menu size={21} />
+              </button>
+              <Link
+                href="/"
+                aria-label="NUTB home"
+                className="flex min-h-10 w-fit items-center"
+              >
+                <Photo
+                  src="/images/logo/NUTB-logo1.png"
+                  alt="NUTB"
+                  className="w-[115px] object-contain sm:w-[120px]"
+                />
+              </Link>
+            </div>
 
             <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex lg:gap-10">
               {navLinks.map((n) => {
@@ -172,54 +181,45 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
                     key={n.href}
                     href={n.href}
                     aria-current={active ? 'page' : undefined}
-                    className="relative flex min-h-11 items-center text-sm font-extrabold hover:underline aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-1 aria-[current=page]:after:bottom-1 aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-current"
+                    className="group flex min-h-11 items-center text-sm font-extrabold"
                   >
-                    {n.label}
+                    <span className="relative inline-block overflow-hidden leading-tight">
+                      <span className="block transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-full">
+                        {n.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 hidden translate-y-full transition-transform duration-300 ease-out motion-safe:block motion-safe:group-hover:translate-y-0"
+                      >
+                        {n.label}
+                      </span>
+                    </span>
                   </Link>
                 )
               })}
             </nav>
 
-            <div className="col-start-3 flex items-center justify-self-end sm:gap-1">
-              <button
-                type="button"
-                className={iconButton}
-                onClick={() => {
-                  setSearch('')
-                  setModal('search')
-                }}
-                aria-label="Search products"
-              >
-                <Search size={20} />
-              </button>
-
+            <div className="col-start-3 flex items-center justify-self-end gap-1">
               <button
                 type="button"
                 onClick={() => setModal('wishlist')}
                 aria-label={`Open wishlist, ${wishlistIds.length} saved items`}
-                className="relative hidden h-11 items-center gap-1 rounded-full px-2 hover:bg-black/10 sm:inline-flex"
+                className="relative inline-grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-black/10"
               >
                 <Heart size={20} className={wishlistIds.length > 0 ? 'fill-ink' : ''} />
-                {wishlistIds.length > 0 && (
-                  <span className="grid size-4 place-items-center rounded-full bg-cobalt text-[10px] font-extrabold text-white">
-                    {wishlistIds.length}
-                  </span>
-                )}
+                <span
+                  key={wishlistIds.length}
+                  className="absolute top-1 right-0.5 grid size-4 animate-[pop_.35s_ease-out] place-items-center rounded-full bg-ink text-[10px] font-bold text-white"
+                >
+                  {wishlistIds.length}
+                </span>
               </button>
-
-              <Link
-                href={user ? '/my-account' : '/login'}
-                aria-label={user ? 'My account' : 'Customer login'}
-                className={`${iconButton} hidden sm:inline-grid`}
-              >
-                <User size={20} />
-              </Link>
 
               <button
                 type="button"
                 onClick={() => setModal('bag')}
                 aria-label={`Open bag, ${count} items`}
-                className="relative hidden size-11 shrink-0 place-items-center rounded-full transition hover:bg-black/10 md:inline-grid"
+                className="relative inline-grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-black/10"
               >
                 <ShoppingBag size={20} />
                 <span
@@ -228,15 +228,6 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
                 >
                   {count}
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setModal('menu')}
-                aria-label="Open menu"
-                className={`${iconButton} md:hidden`}
-              >
-                <Menu size={21} />
               </button>
             </div>
           </div>
@@ -252,23 +243,27 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
             onClick={() => setModal(null)}
-            className="fixed inset-0 z-50 flex justify-end bg-ink/55"
+            className={`fixed inset-0 z-50 flex bg-ink/55 ${modal === 'menu' ? 'justify-start' : 'justify-end'}`}
           >
             <motion.div
-              key="drawer-panel"
+              key={`drawer-panel-${modal}`}
               role="dialog"
               aria-modal="true"
               aria-labelledby="drawer-title"
-              initial={{ x: '100%' }}
+              initial={{ x: modal === 'menu' ? '-100%' : '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
+              exit={{ x: modal === 'menu' ? '-100%' : '100%' }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
               className="flex h-full w-[calc(100vw-3rem)] max-w-[460px] flex-col bg-cream text-ink shadow-2xl will-change-transform"
             >
               <div className="flex items-center justify-between border-b border-ink/15 bg-honey px-5 py-4">
-                <h2 id="drawer-title" className={`${display} text-3xl sm:text-4xl`}>
-                  {modal === 'bag' ? `Your bag (${count})` : 'Explore NUTB'}
+                <h2 id="drawer-title" className={`${display} text-2xl whitespace-nowrap sm:text-4xl`}>
+                  {modal === 'bag'
+                    ? `Your bag (${count})`
+                    : modal === 'wishlist'
+                      ? `Saved favorites (${wishlistIds.length})`
+                      : 'Explore NUTB'}
                 </h2>
                 <button
                   type="button"
@@ -340,69 +335,81 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
               {modal === 'bag' &&
                 (count > 0 ? (
                   <>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-5">
-                      <AnimatePresence initial={false}>
-                        {items.map((item) => (
-                          <motion.div
-                            initial={{ opacity: 0, x: 16 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 32 }}
-                            transition={{ duration: 0.18, ease: 'easeOut' }}
-                            key={`${item.productId}-${item.variantId ?? 'default'}`}
-                            className="flex items-center gap-3 border-b border-ink/15 py-4"
-                          >
-                            <Photo
-                              src={item.imageUrl}
-                              alt={item.name}
-                              className="size-[4.6rem] shrink-0 rounded-lg object-contain p-1"
-                            />
-                            <div className="min-w-0 flex-1">
+                    <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                      <div className="space-y-3">
+                        <AnimatePresence initial={false}>
+                          {items.map((item) => (
+                            <motion.div
+                              layout
+                              initial={{ opacity: 0, x: 16 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: 32 }}
+                              transition={{ duration: 0.18, ease: 'easeOut' }}
+                              key={`${item.productId}-${item.variantId ?? 'default'}`}
+                              className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white p-3"
+                            >
                               <Link
                                 onClick={() => setModal(null)}
                                 href={`/product/${item.slug}`}
-                                className="font-extrabold hover:underline"
+                                className="flex min-w-0 flex-1 items-center gap-3"
                               >
-                                {item.name}
+                                <div
+                                  className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl p-1"
+                                  style={{ backgroundColor: item.cardBgColor || '#ffe8a6' }}
+                                >
+                                  <Photo
+                                    src={item.imageUrl}
+                                    alt={item.name}
+                                    className="size-full object-contain"
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="truncate font-extrabold hover:underline">
+                                    {item.name}
+                                  </p>
+                                  {item.variantName && (
+                                    <p className="text-xs text-[#514d67]">{item.variantName}</p>
+                                  )}
+                                  <p className="mt-0.5 text-sm font-extrabold text-cobalt">
+                                    {rupees(item.price * item.quantity)}
+                                  </p>
+                                </div>
                               </Link>
-                              {item.variantName && (
-                                <p className="text-xs text-[#514d67]">{item.variantName}</p>
-                              )}
-                              <p className="text-sm font-bold">{rupees(item.price * item.quantity)}</p>
-                              <div className="mt-2 flex items-center gap-2">
-                                <div className="inline-flex items-center rounded-full border border-ink/20 bg-white">
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <div className="inline-flex items-center rounded-full border border-ink/15 bg-cream/60 p-0.5">
                                   <button
                                     type="button"
                                     aria-label={`Decrease quantity of ${item.name}`}
                                     onClick={() => updateQuantity(item.productId, item.variantId, -1)}
-                                    className={iconButton}
+                                    className="grid size-7 place-items-center rounded-full transition hover:bg-black/10"
                                   >
-                                    <Minus size={15} />
+                                    <Minus size={14} />
                                   </button>
-                                  <span className="min-w-6 text-center text-sm font-bold">
+                                  <span className="min-w-5 text-center text-xs font-extrabold">
                                     {item.quantity}
                                   </span>
                                   <button
                                     type="button"
                                     aria-label={`Increase quantity of ${item.name}`}
                                     onClick={() => updateQuantity(item.productId, item.variantId, 1)}
-                                    className={iconButton}
+                                    className="grid size-7 place-items-center rounded-full transition hover:bg-black/10"
                                   >
-                                    <Plus size={15} />
+                                    <Plus size={14} />
                                   </button>
                                 </div>
                                 <button
                                   type="button"
                                   aria-label={`Remove ${item.name}`}
                                   onClick={() => removeItem(item.productId, item.variantId)}
-                                  className="p-2 text-[#514d67] hover:text-red-600"
+                                  className="grid size-8 place-items-center rounded-full text-[#514d67] transition hover:bg-black/5 hover:text-red-600"
                                 >
                                   <Trash2 size={16} />
                                 </button>
                               </div>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </AnimatePresence>
+                            </motion.div>
+                          ))}
+                        </AnimatePresence>
+                      </div>
                     </div>
                     <div className="border-t border-ink/15 bg-white p-5">
                       <div className="flex justify-between text-sm">
@@ -423,28 +430,113 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
                           href="/checkout"
                           className={`${blueButton} w-full`}
                         >
-                          Proceed to checkout <ArrowRight size={18} />
-                        </Link>
-                        <Link
-                          onClick={() => setModal(null)}
-                          href="/cart"
-                          className="text-center text-sm font-bold text-ink underline"
-                        >
-                          View full bag
+                          Proceed to checkout
                         </Link>
                       </div>
                     </div>
                   </>
                 ) : (
-                  <div className="p-6">
+                  <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
                     <p className="mb-4">Your bag is empty. Let’s find something crunchy.</p>
                     <Link
                       className={blueButton}
                       onClick={() => setModal(null)}
                       href="/shop"
                     >
-                      Browse the shop <ArrowRight size={18} />
+                      Browse the shop
                     </Link>
+                  </div>
+                ))}
+
+              {modal === 'wishlist' &&
+                (loadingWishlist ? (
+                  <div className="flex flex-1 items-center justify-center p-6 text-center">
+                    <p className="text-sm text-[#514d67]">Loading your favorites...</p>
+                  </div>
+                ) : wishlistItems.length === 0 ? (
+                  <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+                    <p className="mb-4 text-sm text-[#514d67]">
+                      You haven’t saved any jars yet. Tap the heart on any product to save it here.
+                    </p>
+                    <Link href="/shop" onClick={() => setModal(null)} className={blueButton}>
+                      Explore the pantry
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="min-h-0 flex-1 overflow-y-auto p-6">
+                    <div className="space-y-3">
+                      <AnimatePresence initial={false}>
+                        {wishlistItems.map((p) => (
+                          <motion.div
+                            layout
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.92 }}
+                            key={p.id}
+                            className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white p-3"
+                          >
+                            <Link
+                              href={`/product/${p.slug}`}
+                              onClick={() => setModal(null)}
+                              className="flex min-w-0 flex-1 items-center gap-3"
+                            >
+                              <div
+                                className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl p-1"
+                                style={{ backgroundColor: p.card_bg_color || '#ffe8a6' }}
+                              >
+                                <Photo
+                                  src={p.image_url}
+                                  alt={p.name}
+                                  className="size-full object-contain"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="truncate font-extrabold hover:underline">{p.name}</p>
+                                <p className="text-xs text-[#514d67]">{p.short_size_label}</p>
+                                <p className="mt-0.5 text-sm font-extrabold text-cobalt">
+                                  {rupees(Number(p.price))}
+                                </p>
+                              </div>
+                            </Link>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await toggleWishlist(p.id, p.name)
+                                  setWishlistItems((prev) => prev.filter((x) => x.id !== p.id))
+                                }}
+                                aria-label={`Remove ${p.name} from wishlist`}
+                                className={`${iconButton} text-[#514d67] hover:text-red-600`}
+                              >
+                                <Trash2 size={17} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  addItem({
+                                    productId: p.id,
+                                    variantId: null,
+                                    slug: p.slug,
+                                    name: p.name,
+                                    variantName: p.short_size_label,
+                                    price: Number(p.price),
+                                    compareAtPrice: p.compare_at_price
+                                      ? Number(p.compare_at_price)
+                                      : null,
+                                    cardBgColor: p.card_bg_color,
+                                    imageUrl: p.image_url,
+                                  })
+                                }
+                                aria-label={`Add ${p.name} to bag`}
+                                className={`${iconButton} bg-honey hover:bg-[#ffdc4b]`}
+                              >
+                                <Plus size={18} />
+                              </button>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
+                    </div>
                   </div>
                 ))}
             </motion.div>
@@ -527,13 +619,13 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
                         >
                           <div className="flex items-center gap-3">
                             <div
-                              className="grid size-14 shrink-0 place-items-center rounded-xl p-1"
+                              className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl p-1"
                               style={{ backgroundColor: p.card_bg_color || '#ffe8a6' }}
                             >
                               <Photo
                                 src={p.images[0]?.image_url || '/images/jar.webp'}
                                 alt={p.name}
-                                className="h-full w-auto object-contain"
+                                className="size-full object-contain"
                               />
                             </div>
                             <div>
@@ -554,97 +646,6 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
                       </p>
                     )}
                   </div>
-                </div>
-              )}
-
-              {modal === 'wishlist' && (
-                <div className="min-h-0 flex-1 overflow-y-auto p-6">
-                  {loadingWishlist ? (
-                    <p className="py-6 text-center text-sm text-[#514d67]">Loading your favorites...</p>
-                  ) : wishlistItems.length === 0 ? (
-                    <div className="py-6 text-center">
-                      <p className="mb-4 text-sm text-[#514d67]">
-                        You haven’t saved any jars yet. Tap the heart on any product to save it here.
-                      </p>
-                      <Link href="/shop" onClick={() => setModal(null)} className={blueButton}>
-                        Explore the pantry <ArrowRight size={18} />
-                      </Link>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <AnimatePresence initial={false}>
-                        {wishlistItems.map((p) => (
-                          <motion.div
-                            layout
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.92 }}
-                            key={p.id}
-                            className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white p-3"
-                          >
-                            <Link
-                              href={`/product/${p.slug}`}
-                              onClick={() => setModal(null)}
-                              className="flex min-w-0 flex-1 items-center gap-3"
-                            >
-                              <div
-                                className="grid size-16 shrink-0 place-items-center rounded-xl p-1"
-                                style={{ backgroundColor: p.card_bg_color || '#ffe8a6' }}
-                              >
-                                <Photo
-                                  src={p.image_url}
-                                  alt={p.name}
-                                  className="h-full w-auto object-contain"
-                                />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="truncate font-extrabold hover:underline">{p.name}</p>
-                                <p className="text-xs text-[#514d67]">{p.short_size_label}</p>
-                                <p className="mt-0.5 text-sm font-extrabold text-cobalt">
-                                  {rupees(Number(p.price))}
-                                </p>
-                              </div>
-                            </Link>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await toggleWishlist(p.id, p.name)
-                                  setWishlistItems((prev) => prev.filter((x) => x.id !== p.id))
-                                }}
-                                aria-label={`Remove ${p.name} from wishlist`}
-                                className={`${iconButton} text-[#514d67] hover:text-red-600`}
-                              >
-                                <Trash2 size={17} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  addItem({
-                                    productId: p.id,
-                                    variantId: null,
-                                    slug: p.slug,
-                                    name: p.name,
-                                    variantName: p.short_size_label,
-                                    price: Number(p.price),
-                                    compareAtPrice: p.compare_at_price
-                                      ? Number(p.compare_at_price)
-                                      : null,
-                                    cardBgColor: p.card_bg_color,
-                                    imageUrl: p.image_url,
-                                  })
-                                }
-                                aria-label={`Add ${p.name} to bag`}
-                                className={`${iconButton} bg-honey hover:bg-[#ffdc4b]`}
-                              >
-                                <Plus size={18} />
-                              </button>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </AnimatePresence>
-                    </div>
-                  )}
                 </div>
               )}
             </motion.div>

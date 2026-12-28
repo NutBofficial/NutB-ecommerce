@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { Suspense, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowRight } from 'lucide-react'
 import { blueButton, display, eyebrow, SparkSvg, wrap } from '@/components/common/FigmaArtwork'
 
 function ResetPasswordInner() {
@@ -70,7 +69,7 @@ function ResetPasswordInner() {
           />
         </label>
         <button disabled={loading} className={`${blueButton} w-full`} type="submit">
-          {loading ? 'Updating...' : 'Update password'} <ArrowRight size={18} />
+          {loading ? 'Updating...' : 'Update password'}
         </button>
         {status?.ok && (
           <Link href="/login" className="block text-center text-sm font-extrabold text-cobalt underline">

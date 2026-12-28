@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import {
   blueButton,
   display,
@@ -62,7 +62,7 @@ export default function WishlistPage() {
         <div className="max-w-lg rounded-2xl bg-white p-8 text-ink">
           <p className="mb-4">You haven’t saved any jars yet.</p>
           <Link href="/shop" className={blueButton}>
-            Explore the pantry <ArrowRight size={18} />
+            Explore the pantry
           </Link>
         </div>
       ) : (

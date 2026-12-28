@@ -1,6 +1,7 @@
 'use client'
 
 import { MotionConfig } from 'framer-motion'
+import { usePathname } from 'next/navigation'
 import {
   createContext,
   useCallback,
@@ -56,6 +57,7 @@ const StoreContext = createContext<StoreContextValue | null>(null)
 const CART_STORAGE_KEY = 'nutb_cart_v1'
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
   const [items, setItems] = useState<CartItem[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [modal, setModal] = useState<'bag' | 'search' | 'menu' | 'wishlist' | null>(null)
@@ -201,6 +203,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const count = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items])
   const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.price * i.quantity, 0), [items])
   const shipping = subtotal >= 699 || subtotal === 0 ? 0 : 49
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>('[class*="section-reveal"]'))
+    if (!targets.length) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+    )
+
+    for (const el of targets) {
+      if (!el.classList.contains('is-visible')) {
+        observer.observe(el)
+      }
+    }
+
+    return () => observer.disconnect()
+  }, [pathname])
 
   return (
     <MotionConfig reducedMotion="user">

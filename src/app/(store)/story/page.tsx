@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import {
+  display,
   eyebrow,
   goldButton,
-  sectionTitle,
+  reveal,
   wrap,
 } from '@/lib/ui/styles'
 import {
@@ -14,6 +14,7 @@ import {
 import {
   HoneyStory,
   HowItsMade,
+  QuickFaq,
   ServingIdeas,
   TestimonialsSection,
   type FounderInfo,
@@ -89,18 +90,22 @@ export default async function StoryPage() {
       <ServingIdeas videos={videos} servingInfo={servingInfo} />
       {(settings.mix_heading || settings.mix_image_url) && (
         <section className="bg-[#0824a2]">
-          <div className={`${wrap} grid items-center gap-7 py-15 md:grid-cols-2 md:gap-12`}>
-            <div>
+          <div className={`${wrap} ${reveal} grid items-center gap-7 py-15 md:grid-cols-2 md:gap-12`}>
+            <div className="order-2 md:order-1">
               {settings.mix_eyebrow && (
                 <p className={`${eyebrow} mb-3 text-honey`}>
                   <SparkSvg size={16} /> {settings.mix_eyebrow}
                 </p>
               )}
-              <h2 className={sectionTitle}>{settings.mix_heading}</h2>
+              <h2 className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}>
+                {settings.mix_heading}
+              </h2>
               {settings.mix_cta_label && (
-                <Link href="/product/honey-infused-nuts-and-seeds" className={`${goldButton} mt-6`}>
-                  {settings.mix_cta_label} <ArrowRight size={18} />
-                </Link>
+                <div className="mt-6 flex justify-center md:justify-start">
+                  <Link href="/product/honey-infused-nuts-and-seeds" className={goldButton}>
+                    {settings.mix_cta_label}
+                  </Link>
+                </div>
               )}
             </div>
             {settings.mix_image_url && (
@@ -108,7 +113,7 @@ export default async function StoryPage() {
                 src={settings.mix_image_url}
                 alt={settings.mix_heading || 'NUTB original jar'}
                 lazy
-                className="h-72 w-full rounded-2xl object-cover object-[50%_58%] md:h-95"
+                className="order-1 h-72 w-full rounded-2xl object-cover object-[50%_58%] md:order-2 md:h-95"
               />
             )}
           </div>
@@ -119,6 +124,7 @@ export default async function StoryPage() {
         title="All customer stories."
         eyebrowText="Reviews & testimonials"
       />
+      <QuickFaq eyebrowText={settings.faq_eyebrow} headingText={settings.faq_heading} />
     </>
   )
 }

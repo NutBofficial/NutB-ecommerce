@@ -1,9 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Box, Heart, MessageCircle, Minus, Plus, ShoppingBag, Zap } from 'lucide-react'
+import { Box, MessageCircle, Minus, Plus, ShoppingBag, Zap } from 'lucide-react'
 import {
   display,
   eyebrow,
@@ -11,6 +10,7 @@ import {
   iconButton,
   Photo,
   ProductArt,
+  reveal,
   rupees,
   SparkSvg,
   wrap,
@@ -30,7 +30,7 @@ export function ProductDetailClient({
   initialReviews?: ProductReviewItem[]
 }) {
   const router = useRouter()
-  const { addItem, setModal, wishlistIds, toggleWishlist } = useStore()
+  const { addItem, setModal } = useStore()
   const [quantity, setQuantity] = useState(1)
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
     product.variants.find((v) => v.is_default)?.id ?? product.variants[0]?.id ?? null
@@ -42,7 +42,6 @@ export function ProductDetailClient({
   const activeCompare = activeVariant ? activeVariant.compare_at_price : product.compare_at_price
   const primaryImage =
     product.images[activeImageIdx]?.image_url || product.images[0]?.image_url || '/images/jar.webp'
-  const inWishlist = wishlistIds.includes(product.id)
   const outOfStock = product.stock_quantity <= 0
 
   useEffect(() => {
@@ -57,17 +56,10 @@ export function ProductDetailClient({
   }, [product.slug])
 
   return (
-    <section className={`${wrap} pt-21 pb-20`}>
-      <Link
-        href="/shop"
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-honey hover:underline"
-      >
-        <ArrowLeft size={18} /> Back to shop
-      </Link>
-
-      <div className="grid items-center gap-8 md:grid-cols-2 lg:gap-13">
+    <section className={`${wrap} ${reveal} pt-24 pb-20`}>
+      <div className="grid items-start gap-8 md:grid-cols-2 lg:gap-12">
         <div className="space-y-3">
-          <div className="group">
+          <div className="group [&>div]:aspect-[1.1] sm:[&>div]:aspect-[1.2]">
             {activeImageIdx === 0 ? (
               <ProductArt
                 slug={product.slug}
@@ -77,7 +69,7 @@ export function ProductDetailClient({
                 imageUrl={primaryImage}
               />
             ) : (
-              <div className="relative aspect-[1.3] overflow-hidden rounded-[1.15rem] bg-ink">
+              <div className="relative aspect-[1.1] overflow-hidden rounded-[1.15rem] bg-ink sm:aspect-[1.2]">
                 <Photo src={primaryImage} alt={product.name} className="size-full object-cover" />
               </div>
             )}
@@ -100,27 +92,27 @@ export function ProductDetailClient({
           )}
         </div>
 
-        <div>
+        <div className="rounded-3xl bg-white/8 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-8">
           <p className={`${eyebrow} text-honey`}>
             {product.badge_tag || product.category_name}
           </p>
-          <h1 className={`${display} mt-3 text-[clamp(3rem,5.8vw,5.5rem)] leading-[.88]`}>
+          <h1 className={`${display} mt-2 text-[clamp(2rem,3.8vw,3.4rem)] leading-[.94] tracking-[-.03em]`}>
             {product.name}
           </h1>
-          <p className="mt-3 text-sm font-bold text-[#eef1ff]">
-            {activeVariant?.name || product.short_size_label} · SKU: {activeVariant?.sku || product.sku}
+          <p className="mt-2.5 text-xs font-bold text-[#eef1ff]/85">
+            {activeVariant?.name || product.short_size_label}
           </p>
 
-          <p className="mt-4 text-3xl font-extrabold">
-            {rupees(activePrice)}
+          <div className="mt-4 flex items-baseline gap-2.5">
+            <span className="text-2xl font-extrabold sm:text-3xl">{rupees(activePrice)}</span>
             {activeCompare && activeCompare > activePrice && (
-              <del className="ml-2 text-lg font-medium text-[#e1e8ff]">
+              <del className="text-base font-medium text-[#e1e8ff]/75">
                 {rupees(activeCompare)}
               </del>
             )}
-          </p>
+          </div>
 
-          <p className="my-5 max-w-md leading-relaxed text-[#f1f3ff]">
+          <p className="my-4 max-w-md text-sm leading-relaxed text-[#f1f3ff]">
             {product.description || product.short_description}
           </p>
 
@@ -173,7 +165,7 @@ export function ProductDetailClient({
             <button
               type="button"
               disabled={outOfStock}
-              className={`${goldButton} flex-1 justify-center whitespace-nowrap px-4 sm:flex-initial sm:px-7 disabled:cursor-not-allowed disabled:opacity-50`}
+              className={`${goldButton} flex-1 justify-center whitespace-nowrap px-4 sm:px-7 disabled:cursor-not-allowed disabled:opacity-50`}
               onClick={() =>
                 addItem(
                   {
@@ -193,19 +185,9 @@ export function ProductDetailClient({
             >
               <ShoppingBag size={18} /> {outOfStock ? 'Out of stock' : 'Add to bag'}
             </button>
-
-            <button
-              type="button"
-              onClick={() => toggleWishlist(product.id, product.name)}
-              aria-label="Toggle wishlist"
-              className="inline-flex size-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/45 text-sm font-bold text-white hover:bg-white hover:text-ink sm:min-h-12 sm:w-auto sm:px-4"
-            >
-              <Heart size={18} className={inWishlist ? 'fill-honey text-honey' : ''} />
-              <span className="hidden sm:inline">{inWishlist ? 'Saved' : 'Save'}</span>
-            </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
             <button
               type="button"
               disabled={outOfStock}
@@ -227,7 +209,7 @@ export function ProductDetailClient({
                 setModal(null)
                 router.push('/checkout')
               }}
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-xs font-extrabold whitespace-nowrap text-ink transition hover:-translate-y-0.5 hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-6 sm:text-sm"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white px-3 text-xs font-extrabold whitespace-nowrap text-ink transition hover:-translate-y-0.5 hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
             >
               <Zap size={16} className="shrink-0 text-cobalt" /> Buy now
             </button>
@@ -253,7 +235,7 @@ export function ProductDetailClient({
                 setModal(null)
                 router.push('/checkout?method=whatsapp')
               }}
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-3 text-xs font-extrabold whitespace-nowrap text-white transition hover:-translate-y-0.5 hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-6 sm:text-sm"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-3 text-xs font-extrabold whitespace-nowrap text-white transition hover:-translate-y-0.5 hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
             >
               <MessageCircle size={16} className="shrink-0" /> Order via WhatsApp
             </button>
