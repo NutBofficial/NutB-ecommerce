@@ -1,4 +1,4 @@
-export const wrap = 'mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16'
+export const wrap = 'mx-auto w-full max-w-[1440px] px-3.5 sm:px-10 lg:px-16'
 export const display = 'font-display font-extrabold uppercase'
 export const goldButton =
   'inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-honey px-6 py-3 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-[#ffde55]'

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-export const wrap = 'mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16'
+export const wrap = 'mx-auto w-full max-w-[1440px] px-3.5 sm:px-10 lg:px-16'
 export const display = 'font-display font-extrabold uppercase'
 export const goldButton =
   'inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-honey px-6 py-3 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-[#ffde55]'
@@ -78,11 +78,11 @@ export function Photo({
 export function HoneyEdge({ mirrored = false }: { mirrored?: boolean }) {
   return (
     <img
-      src="/images/Glossy-Golden2.png"
+      src="/images/honey-drip-v3.svg"
       alt=""
       aria-hidden="true"
       draggable={false}
-      className={`pointer-events-none absolute top-[calc(100%-2px)] left-0 z-10 h-70 w-full object-cover object-bottom select-none sm:h-36 md:h-auto ${mirrored ? '-scale-x-100' : ''}`}
+      className={`pointer-events-none absolute top-[calc(100%-2px)] left-0 z-10 h-24 w-full object-cover object-bottom select-none sm:h-32 md:h-auto ${mirrored ? '-scale-x-100' : ''}`}
     />
   )
 }
@@ -147,7 +147,7 @@ export function ProductArt({
 
   return (
     <div
-      className="relative grid aspect-[1.15] place-items-center overflow-hidden sm:aspect-[1.3] sm:rounded-[1.15rem]"
+      className="relative grid aspect-[1.15] place-items-center overflow-hidden sm:aspect-[1.32] sm:rounded-[1.15rem]"
       style={{ backgroundColor: color || '#ffe8a6' }}
     >
       <div
@@ -179,11 +179,6 @@ export function ProductArt({
             />
           )}
         </div>
-      )}
-      {tag && (
-        <span className="absolute top-2 left-2 z-20 max-w-[calc(100%-2.75rem)] truncate rounded-full bg-cream px-2 py-0.5 text-[9px] font-extrabold tracking-wider text-ink sm:top-3.5 sm:left-3.5 sm:max-w-none sm:px-3 sm:py-1.5 sm:text-xs">
-          {tag}
-        </span>
       )}
     </div>
   )
