@@ -21,14 +21,23 @@ const policyLinks = [
   { label: 'Returns & Refunds', href: '/return-refund-policy' },
 ]
 
-export function SiteFooter() {
+export function SiteFooter({
+  whatsappNumber,
+  businessAddress,
+  siteTagline,
+}: {
+  whatsappNumber?: string
+  businessAddress?: string
+  siteTagline?: string
+}) {
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
 
-  const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_NUMBER || '919000000000').replace(
-    /[^\d]/g,
-    ''
-  )
+  const waNumber = (
+    whatsappNumber ||
+    process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_NUMBER ||
+    '919000000000'
+  ).replace(/[^\d]/g, '')
 
   function handleSubscribe(e: FormEvent) {
     e.preventDefault()
@@ -46,7 +55,7 @@ export function SiteFooter() {
           <div className="order-1 space-y-4 text-center lg:order-2 lg:text-left">
             <div className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-bold text-white shadow-sm lg:w-auto lg:justify-start">
               <MapPin size={16} className="shrink-0 text-honey" />
-              <span>Kochi, Kerala, India · Crafted since 2023</span>
+              <span>{businessAddress || 'Kochi, Kerala, India'} · Crafted since 2023</span>
             </div>
 
             <div>
@@ -83,7 +92,7 @@ export function SiteFooter() {
               <Photo src="/images/logo/NUTB-logo.png" alt="NUTB" className="w-28 object-contain sm:w-[140px]" />
             </Link>
             <p className="mt-2 text-sm font-bold text-cobalt">
-              Go nuts. Stay golden. · Honey-infused nuts & seeds crafted in Kerala.
+              {siteTagline || 'Go nuts. Stay golden.'} · Honey-infused nuts & seeds crafted in Kerala.
             </p>
 
             {/* Social icons */}

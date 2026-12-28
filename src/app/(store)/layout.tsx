@@ -18,7 +18,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main id="main-content" tabIndex={-1} className="pt-[69px]">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter
+        whatsappNumber={settings.whatsapp_business_number}
+        businessAddress={settings.business_address}
+        siteTagline={settings.site_tagline}
+      />
       <SupportWidget whatsappNumber={settings.whatsapp_business_number} />
     </div>
   )

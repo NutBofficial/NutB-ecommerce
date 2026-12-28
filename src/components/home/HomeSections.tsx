@@ -141,18 +141,16 @@ export function HeroAndTicker({
               <Photo
                 src={mobileImg}
                 alt="NUTB honey-infused nuts and seeds jar"
-                className={`absolute inset-0 h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:hidden ${
-                  motionPaused ? '[animation-play-state:paused]' : ''
-                }`}
+                className={`absolute inset-0 h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:hidden ${motionPaused ? '[animation-play-state:paused]' : ''
+                  }`}
               />
             )}
             {desktopImg && (
               <Photo
                 src={desktopImg}
                 alt="NUTB honey-infused nuts and seeds jar"
-                className={`absolute inset-0 hidden h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:block ${
-                  motionPaused ? '[animation-play-state:paused]' : ''
-                }`}
+                className={`absolute inset-0 hidden h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:block ${motionPaused ? '[animation-play-state:paused]' : ''
+                  }`}
               />
             )}
             <div className="absolute top-[10%] right-[1%] grid size-[5.2rem] rotate-12 place-content-center rounded-full border border-honey bg-honey text-center font-display text-xl leading-[.83] font-extrabold text-ink outline outline-1 outline-offset-4 outline-honey sm:size-[6.2rem] sm:text-2xl lg:top-[14%] lg:right-[6%]">
@@ -171,9 +169,8 @@ export function HeroAndTicker({
         >
           <div
             aria-hidden="true"
-            className={`flex w-max animate-[ticker_27s_linear_infinite] motion-reduce:animate-none ${
-              motionPaused ? '[animation-play-state:paused]' : ''
-            }`}
+            className={`flex w-max animate-[ticker_27s_linear_infinite] motion-reduce:animate-none ${motionPaused ? '[animation-play-state:paused]' : ''
+              }`}
           >
             {[0, 1].map((set) => (
               <div className="flex shrink-0 items-center" key={set}>
@@ -191,7 +188,7 @@ export function HeroAndTicker({
                     key={i}
                     className={`${display} flex shrink-0 items-center gap-8 px-4 text-xl tracking-[.06em]`}
                   >
-                   
+
                     {label}
                   </span>
                 ))}
@@ -244,9 +241,9 @@ export function HoneyStory({
       <Honeycomb className="top-full -right-10 w-56 -translate-y-1/2 text-white/15 sm:-right-24 sm:w-[32rem]" />
       <div className={`${wrap} ${reveal} relative pt-20 pb-18 md:pt-26 md:pb-25`}>
         <p className={`${eyebrow} mb-5 text-honey`}>
-           {founderEyebrow}
+          {founderEyebrow}
         </p>
-        <div className="grid items-center md:grid-cols-12">
+        <div className="grid items-center md:grid-cols-12 md:items-start">
           <div className="group relative aspect-[1.25] overflow-hidden rounded-t-2xl ring-1 ring-white/20 md:col-start-1 md:col-end-8 md:row-start-1 md:aspect-[1.35] md:rounded-2xl">
             {founderImage && (
               <Photo
@@ -272,6 +269,123 @@ export function HoneyStory({
             <Link href={standalone ? '/shop' : '/story'} className={`${blueButton} relative mt-6`}>
               {standalone ? 'Find your jar' : 'Our story'} <ArrowRight size={18} />
             </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export interface ShowcaseInfo {
+  eyebrow?: string
+  heading?: string
+  items?: Array<{ tab: string; title: string; description: string; imageUrl: string }>
+}
+
+export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
+  const [activeIdx, setActiveIdx] = useState(0)
+  const items =
+    showcase?.items?.filter((item) => item.tab || item.title || item.description || item.imageUrl) ??
+    []
+
+  if (!items.length) return null
+
+  const current = items[activeIdx] ?? items[0]
+  const numLabel = `0${activeIdx + 1}`
+
+  return (
+    <section
+      aria-labelledby="home-showcase-title"
+      className="relative isolate overflow-hidden bg-[#0824a2] text-white"
+    >
+      <Honeycomb className="top-full -right-10 w-56 -translate-y-1/2 text-white/15 sm:-right-24 sm:w-[32rem]" />
+      <div className={`${wrap} ${reveal} relative py-12 md:py-14`}>
+        <div className="mb-5 flex flex-col items-center gap-3 text-center md:mb-6">
+          <div className="w-full">
+            {showcase?.eyebrow && (
+              <p className={`${eyebrow} mb-2 justify-center text-honey md:mb-3`}>
+                {showcase.eyebrow}
+              </p>
+            )}
+            <h2 id="home-showcase-title" className={sectionTitle}>
+              {showcase?.heading || ''}
+            </h2>
+          </div>
+
+          <div
+            className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:justify-center sm:gap-3"
+            role="tablist"
+            aria-label="Brand highlights"
+          >
+            {items.map((item, idx) => {
+              const isActive = idx === activeIdx
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveIdx(idx)}
+                  className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-full px-1.5 py-1 text-[10px] leading-tight font-extrabold whitespace-nowrap transition sm:min-h-11 sm:gap-2 sm:px-5 sm:text-sm ${
+                    isActive
+                      ? 'bg-honey text-ink shadow-md'
+                      : 'border border-white/30 bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <span
+                    className={`grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-black sm:size-6 sm:text-[11px] ${
+                      isActive ? 'bg-ink text-honey' : 'bg-white/20 text-white'
+                    }`}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <span>{item.tab || item.title}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="grid items-center md:grid-cols-12 md:items-start">
+          <div className="group relative aspect-[1.6] w-full overflow-hidden rounded-t-2xl ring-1 ring-white/20 sm:aspect-[1.55] md:col-start-1 md:col-end-8 md:row-start-1 md:aspect-auto md:h-[360px] md:rounded-2xl">
+            {current.imageUrl && (
+              <Photo
+                src={current.imageUrl}
+                alt={current.title || current.tab}
+                lazy
+                className="size-full object-cover transition duration-500 group-hover:scale-105"
+              />
+            )}
+            <span className="absolute bottom-4 left-4 rounded-full bg-ink px-3.5 py-1.5 text-xs font-extrabold tracking-widest text-white">
+              {numLabel} · {current.tab || current.title}
+            </span>
+          </div>
+
+          <div className="relative z-10 flex min-h-[240px] w-full flex-col justify-between overflow-hidden rounded-b-2xl bg-honey p-6 text-ink shadow-xl sm:min-h-[260px] sm:p-8 md:col-start-7 md:col-end-13 md:row-start-1 md:mt-20 md:min-h-[270px] md:rounded-2xl">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-3 right-5 font-display text-6xl leading-none font-black tracking-tight text-white/55 select-none sm:top-4 sm:right-7 sm:text-8xl"
+            >
+              {numLabel}
+            </span>
+            <div>
+              <p className="relative text-xs font-extrabold uppercase tracking-wider text-cobalt">
+                {current.tab}
+              </p>
+              <h3
+                className={`${display} relative mt-2 max-w-sm pr-14 text-2xl leading-[1.02] sm:text-3xl lg:text-[2.4rem]`}
+              >
+                {current.title}
+              </h3>
+              <p className="relative mt-3 max-w-md text-sm leading-relaxed sm:text-base">
+                {current.description}
+              </p>
+            </div>
+            <div className="relative mt-6">
+              <Link href="/story" className={blueButton}>
+                Our story <ArrowRight size={18} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -761,13 +875,12 @@ export function TestimonialsSection({
       className={dark ? 'bg-[#0824a2] text-white' : 'bg-white text-ink'}
     >
       <div
-        className={`${wrap} ${reveal} ${
-          hasTopDrip ? 'pt-28 pb-16 sm:pt-36 md:pt-48 md:pb-22' : 'py-16 md:py-22'
-        }`}
+        className={`${wrap} ${reveal} ${hasTopDrip ? 'pt-28 pb-16 sm:pt-36 md:pt-48 md:pb-22' : 'py-16 md:py-22'
+          }`}
       >
         <div className="mb-8">
           <p className={`${eyebrow} mb-3 ${dark ? 'text-honey' : 'text-cobalt'}`}>
-           {eyebrowText}
+            {eyebrowText}
           </p>
           <h2 id="testimonials-title" className={sectionTitle}>
             {title}
@@ -923,9 +1036,8 @@ export function FaqList({ compact = false }: { compact?: boolean }) {
       {(compact ? nutbFaqs.slice(0, 3) : nutbFaqs).map(([question, answer]) => (
         <details
           key={question}
-          className={`group rounded-xl border px-5 ${
-            compact ? 'border-ink/15 bg-white text-ink' : 'border-white/25 bg-white/8 text-white'
-          }`}
+          className={`group rounded-xl border px-5 ${compact ? 'border-ink/15 bg-white text-ink' : 'border-white/25 bg-white/8 text-white'
+            }`}
         >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-extrabold [&::-webkit-details-marker]:hidden">
             {question}

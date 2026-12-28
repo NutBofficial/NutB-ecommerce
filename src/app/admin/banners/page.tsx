@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react'
 import { Check, Image as ImageIcon, Upload } from 'lucide-react'
 import { AdminShell } from '@/components/admin/AdminShell'
 
-type SectionKey = 'hero' | 'founder' | 'process' | 'gift' | 'faq' | 'mix'
+type SectionKey = 'hero' | 'showcase' | 'founder' | 'process' | 'gift' | 'faq' | 'mix'
 
 const sectionTabs: Array<{ id: SectionKey; label: string; desc: string }> = [
   { id: 'hero', label: 'Hero Banner', desc: 'Top banner, Desktop & Mobile images, CTA' },
-  { id: 'founder', label: 'Meet the Founder', desc: 'Founder photo, name, role & story' },
+  { id: 'showcase', label: 'Why NUTB', desc: 'From Kerala, with honey (3-button blue section)' },
+  { id: 'founder', label: 'Meet the Founder', desc: 'Founder photo & story (Our Story page)' },
   { id: 'process', label: 'Inside the Jar', desc: '3-step process heading & step images' },
   { id: 'gift', label: 'Mini Boost Gift Box', desc: 'Gift box section text & image' },
   { id: 'faq', label: 'The Sweet Details', desc: 'Homepage FAQ heading & eyebrow' },
@@ -495,6 +496,95 @@ export default function AdminSiteSectionsPage() {
                   className="rounded-full bg-cobalt px-6 py-2.5 text-sm font-extrabold text-white"
                 >
                   {saving ? 'Saving...' : 'Save FAQ Heading'}
+                </button>
+              </div>
+            )}
+
+            {activeTab === 'showcase' && (
+              <div className="space-y-5">
+                <h2 className="text-lg font-extrabold">Why NUTB — From Kerala, with honey</h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs font-bold">
+                    Eyebrow
+                    <input
+                      value={values.home_showcase_eyebrow || ''}
+                      onChange={(e) => setField('home_showcase_eyebrow', e.target.value)}
+                      className="mt-1 block min-h-10 w-full rounded-lg border border-ink/25 px-3 text-sm"
+                    />
+                  </label>
+                  <label className="text-xs font-bold">
+                    Heading
+                    <input
+                      value={values.home_showcase_heading || ''}
+                      onChange={(e) => setField('home_showcase_heading', e.target.value)}
+                      className="mt-1 block min-h-10 w-full rounded-lg border border-ink/25 px-3 text-sm"
+                    />
+                  </label>
+                </div>
+
+                {([1, 2, 3] as const).map((n) => (
+                  <div key={n} className="space-y-3 rounded-xl border border-ink/12 p-4">
+                    <p className="text-xs font-extrabold uppercase text-cobalt">Card 0{n}</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="text-xs font-bold">
+                        Button Label
+                        <input
+                          value={values[`home_showcase_${n}_tab`] || ''}
+                          onChange={(e) => setField(`home_showcase_${n}_tab`, e.target.value)}
+                          className="mt-1 block min-h-10 w-full rounded-lg border border-ink/25 px-3 text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-bold">
+                        Title
+                        <input
+                          value={values[`home_showcase_${n}_title`] || ''}
+                          onChange={(e) => setField(`home_showcase_${n}_title`, e.target.value)}
+                          className="mt-1 block min-h-10 w-full rounded-lg border border-ink/25 px-3 text-sm"
+                        />
+                      </label>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={values[`home_showcase_${n}_desc`] || ''}
+                      onChange={(e) => setField(`home_showcase_${n}_desc`, e.target.value)}
+                      placeholder="Card description"
+                      className="block w-full rounded-lg border border-ink/25 p-2.5 text-sm"
+                    />
+                    <ImageUploader
+                      label={`Card 0${n} Image`}
+                      value={values[`home_showcase_${n}_image`] || ''}
+                      onChange={(u) => setField(`home_showcase_${n}_image`, u)}
+                    />
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    saveKeys(
+                      [
+                        'home_showcase_eyebrow',
+                        'home_showcase_heading',
+                        'home_showcase_1_tab',
+                        'home_showcase_1_title',
+                        'home_showcase_1_desc',
+                        'home_showcase_1_image',
+                        'home_showcase_2_tab',
+                        'home_showcase_2_title',
+                        'home_showcase_2_desc',
+                        'home_showcase_2_image',
+                        'home_showcase_3_tab',
+                        'home_showcase_3_title',
+                        'home_showcase_3_desc',
+                        'home_showcase_3_image',
+                      ],
+                      'showcase'
+                    )
+                  }
+                  className="rounded-full bg-cobalt px-6 py-2.5 text-sm font-extrabold text-white"
+                >
+                  {saving ? 'Saving...' : 'Save Why NUTB Section'}
                 </button>
               </div>
             )}
