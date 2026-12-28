@@ -126,7 +126,21 @@ INSERT IGNORE INTO website_settings (setting_key, setting_value, setting_group, 
   ('business_address', 'Kochi, Kerala, India', 'contact', 1),
   ('announcement_text', 'Free delivery on orders over ₹699', 'general', 1),
   ('default_seo_title', 'NUTB | Go Nuts. Stay Golden.', 'seo', 1),
-  ('default_seo_description', 'Premium honey-infused nuts and seeds crafted in Kerala since 2023.', 'seo', 1);
+  ('default_seo_description', 'Premium honey-infused nuts and seeds crafted in Kerala since 2023.', 'seo', 1),
+  ('home_showcase_eyebrow', 'Why NUTB', 'cms', 1),
+  ('home_showcase_heading', 'From Kerala, with honey.', 'cms', 1),
+  ('home_showcase_1_tab', 'Real Honey', 'cms', 1),
+  ('home_showcase_1_title', 'Golden honey, never rushed.', 'cms', 1),
+  ('home_showcase_1_desc', 'Pure golden honey coats every nut and seed in small batches so each spoonful stays glossy and naturally sweet.', 'cms', 1),
+  ('home_showcase_1_image', '/images/honey-pour.webp', 'cms', 1),
+  ('home_showcase_2_tab', 'Big Crunch', 'cms', 1),
+  ('home_showcase_2_title', 'Whole nuts & crisp seeds.', 'cms', 1),
+  ('home_showcase_2_desc', 'Creamy cashews, roasted almonds, and crunchy pumpkin seeds bring real texture in every single bite.', 'cms', 1),
+  ('home_showcase_2_image', '/images/whole-nuts.webp', 'cms', 1),
+  ('home_showcase_3_tab', 'Kerala Crafted', 'cms', 1),
+  ('home_showcase_3_title', 'Small-batch jarred fresh.', 'cms', 1),
+  ('home_showcase_3_desc', 'Crafted in Kochi since 2023 and sealed fresh for breakfast bowls, warm toast, or gifting.', 'cms', 1),
+  ('home_showcase_3_image', '/images/jar-finish.webp', 'cms', 1);
 
 -- 12. Navigation Menus & Items
 INSERT IGNORE INTO navigation_menus (id, name, slug, location, is_active) VALUES
