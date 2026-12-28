@@ -166,12 +166,12 @@ export function SupportWidget({ whatsappNumber }: { whatsappNumber?: string }) {
             />
             <div className="relative z-20 flex items-center justify-between gap-2 bg-transparent px-4 pt-3.5 pb-9 text-ink">
               <div className="flex min-w-0 items-center gap-2">
-                <div className="grid size-9 shrink-0 place-items-center">
-                  <Photo src="/images/logo/NUTB-logo.png" alt="NUTB" className="w-8 object-contain" />
+                <div className="flex shrink-0 items-center">
+                  <Photo src="/images/logo/NUTB-logo1.png" alt="NUTB" className="w-17 object-contain" />
                 </div>
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 text-sm font-extrabold leading-tight text-ink">
-                    NUTB AI <Sparkles size={13} className="text-cobalt" />
+                    NUTB AI 
                   </p>
                   <p className="truncate text-[11px] font-bold text-ink/75">{t.subtitle}</p>
                 </div>
@@ -301,7 +301,7 @@ export function SupportWidget({ whatsappNumber }: { whatsappNumber?: string }) {
         aria-label={open ? 'Close NUTB AI' : 'Open NUTB AI'}
         className="relative grid size-14 place-items-center rounded-full bg-white p-1.5 shadow-2xl transition hover:-translate-y-0.5 sm:size-15"
       >
-        <Photo src="/images/logo/NUTB-logo.png" alt="NUTB AI" className="w-10 object-contain" />
+        <Photo src="/images/logo/NUTB-logo1.png" alt="NUTB AI" className="w-20 object-contain" />
         <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-cobalt px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
           {assistantCount}
         </span>
