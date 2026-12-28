@@ -11,16 +11,16 @@ import { SparkSvg } from '@/components/common/FigmaArtwork'
 import {
   GiftSection,
   HeroAndTicker,
-  HoneyStory,
+  HomeShowcaseBlue,
   HowItsMade,
   QuickFaq,
   ServingIdeas,
   TestimonialsSection,
-  type FounderInfo,
   type GiftInfo,
   type HeroInfo,
   type ProcessInfo,
   type ServingInfo,
+  type ShowcaseInfo,
 } from '@/components/home/HomeSections'
 import { ProductShowcaseGrid } from '@/components/products/ProductShowcaseGrid'
 import {
@@ -39,7 +39,7 @@ export default async function HomePage() {
   let videos: ServingVideoDTO[] = []
   let testimonials: TestimonialDTO[] = []
   let hero: HeroInfo | undefined
-  let founder: FounderInfo | undefined
+  let showcase: ShowcaseInfo | undefined
   let process: ProcessInfo | undefined
   let giftInfo: GiftInfo | undefined
   let servingInfo: ServingInfo | undefined
@@ -67,13 +67,29 @@ export default async function HomePage() {
       mobileImage: settings.hero_image_mobile,
       bgImage: settings.hero_bg_image_url,
     }
-    founder = {
-      eyebrow: settings.founder_eyebrow,
-      heading: settings.founder_heading,
-      name: settings.founder_name,
-      role: settings.founder_role,
-      bio: settings.founder_bio,
-      imageUrl: settings.founder_image_url,
+    showcase = {
+      eyebrow: settings.home_showcase_eyebrow,
+      heading: settings.home_showcase_heading,
+      items: [
+        {
+          tab: settings.home_showcase_1_tab || '',
+          title: settings.home_showcase_1_title || '',
+          description: settings.home_showcase_1_desc || '',
+          imageUrl: settings.home_showcase_1_image || '',
+        },
+        {
+          tab: settings.home_showcase_2_tab || '',
+          title: settings.home_showcase_2_title || '',
+          description: settings.home_showcase_2_desc || '',
+          imageUrl: settings.home_showcase_2_image || '',
+        },
+        {
+          tab: settings.home_showcase_3_tab || '',
+          title: settings.home_showcase_3_title || '',
+          description: settings.home_showcase_3_desc || '',
+          imageUrl: settings.home_showcase_3_image || '',
+        },
+      ],
     }
     process = {
       eyebrow: settings.process_eyebrow,
@@ -159,7 +175,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <HoneyStory founder={founder} />
+      <HomeShowcaseBlue showcase={showcase} />
       <HowItsMade process={process} />
       <ServingIdeas videos={videos} servingInfo={servingInfo} />
       <GiftSection giftProduct={giftProduct} giftInfo={giftInfo} />
