@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { AlertTriangle, ArrowRight } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import {
   blueButton,
   display,
@@ -37,7 +37,7 @@ export default async function OrderFailurePage({
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/checkout" className={blueButton}>
-            Return to checkout <ArrowRight size={18} />
+            Return to checkout
           </Link>
           <Link
             href="/shop"
