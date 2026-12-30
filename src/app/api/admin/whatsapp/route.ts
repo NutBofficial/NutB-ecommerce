@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
-import { listWhatsAppLogs } from '@/repositories/notification.repository'
+import { requireAdminApi } from '@/lib/auth'
+import { listWhatsAppLogs } from '@/lib/db/cms-repo'
 
 export async function GET() {
   const guard = await requireAdminApi('communications.manage')

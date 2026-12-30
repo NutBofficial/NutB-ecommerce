@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import { requireAdminApi } from '@/lib/auth'
 import {
   createCategory,
   deleteCategory,
   listAllCategories,
   updateCategory,
-} from '@/repositories/category.repository'
+} from '@/lib/db/catalog-repo'
 
 export async function GET() {
   const guard = await requireAdminApi('categories.manage')

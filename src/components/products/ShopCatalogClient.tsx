@@ -14,7 +14,7 @@ import {
 } from '@/components/common/FigmaArtwork'
 import { NutbSelect } from '@/components/common/NutbSelect'
 import { ProductCard } from '@/components/products/ProductCard'
-import type { CategoryDTO, ProductDTO } from '@/types'
+import type { CategoryDTO, ProductDTO } from '@/types/store'
 
 const priceOptions = [
   { value: '', label: 'Any price' },

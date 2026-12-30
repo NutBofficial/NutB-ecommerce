@@ -1,49 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
-import { hashPassword } from '@/lib/auth/password'
+import { z } from 'zod'
+import { hashPassword, requireAdminApi } from '@/lib/auth'
 import {
   createAdminUser,
   listAdmins,
   listAuditLogs,
-  listRolesWithPermissions,
-} from '@/repositories/admin.repository'
+} from '@/lib/db/user-repo'
+
+const createAdminSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email(),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+})
 
 export async function GET(req: NextRequest) {
-  const guard = await requireAdminApi('users.manage')
-  if (guard.error) return guard.error
+  try {
+    const guard = await requireAdminApi('users.manage')
+    if (guard.error) return guard.error
 
-  const mode = new URL(req.url).searchParams.get('mode')
-  if (mode === 'roles') {
-    return NextResponse.json(await listRolesWithPermissions())
-  }
-  if (mode === 'audit') {
-    return NextResponse.json({ logs: await listAuditLogs() })
-  }
+    const mode = new URL(req.url).searchParams.get('mode')
+    if (mode === 'roles') {
+      return NextResponse.json({
+        roles: [
+          { slug: 'admin', name: 'Admin' },
+          { slug: 'customer', name: 'Customer' },
+        ],
+      })
+    }
+    if (mode === 'audit') {
+      return NextResponse.json({ logs: await listAuditLogs() })
+    }
 
-  const admins = await listAdmins()
-  return NextResponse.json({ admins })
+    const admins = await listAdmins()
+    return NextResponse.json({ admins })
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+  }
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAdminApi('users.manage')
-  if (guard.error) return guard.error
+  try {
+    const guard = await requireAdminApi('users.manage')
+    if (guard.error) return guard.error
 
-  const body = (await req.json()) as {
-    name?: string
-    email?: string
-    password?: string
-    roleId?: number
-  }
-  if (!body.name || !body.email || !body.password || !body.roleId) {
-    return NextResponse.json({ error: 'All fields are required' }, { status: 400 })
-  }
+    const body = await req.json()
+    const parsed = createAdminSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Name, email, and password are required' },
+        { status: 400 }
+      )
+    }
 
-  const passwordHash = await hashPassword(body.password)
-  const id = await createAdminUser({
-    name: body.name,
-    email: body.email,
-    passwordHash,
-    roleId: Number(body.roleId),
-  })
-  return NextResponse.json({ id }, { status: 201 })
+    const passwordHash = await hashPassword(parsed.data.password)
+    const id = await createAdminUser({
+      name: parsed.data.name,
+      email: parsed.data.email,
+      passwordHash,
+    })
+    return NextResponse.json({ id, role: 'admin' }, { status: 201 })
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 })
+  }
 }

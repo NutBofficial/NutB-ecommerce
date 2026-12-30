@@ -26,16 +26,24 @@ function ImageUploader({
   onChange: (url: string) => void
 }) {
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
 
   async function onFile(file: File | undefined) {
     if (!file) return
     setUploading(true)
+    setUploadError('')
     try {
       const fd = new FormData()
       fd.append('file', file)
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-      const d = await res.json()
-      if (res.ok && d.url) onChange(d.url)
+      const d = await res.json().catch(() => ({}))
+      if (res.ok && d.url) {
+        onChange(d.url)
+      } else {
+        setUploadError(d.error || `Upload failed (HTTP ${res.status})`)
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
       setUploading(false)
     }
@@ -84,6 +92,9 @@ function ImageUploader({
               </button>
             )}
           </div>
+          {uploadError && (
+            <p className="text-xs font-bold text-red-600">{uploadError}</p>
+          )}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { rupees } from '@/components/common/FigmaArtwork'
+import { getAdminCache, setAdminCache } from '@/lib/admin/client-cache'
 
 interface DashboardData {
   totalRevenue: number
@@ -30,7 +31,9 @@ interface DashboardData {
 }
 
 export default function AdminDashboardPage() {
-  const [data, setData] = useState<DashboardData | null>(null)
+  const [data, setData] = useState<DashboardData | null>(() =>
+    getAdminCache<DashboardData>('admin:dashboard')
+  )
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -38,9 +41,14 @@ export default function AdminDashboardPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d.error) setError(d.error)
-        else setData(d)
+        else {
+          setData(d)
+          setAdminCache('admin:dashboard', d)
+        }
       })
-      .catch(() => setError('Failed to load dashboard metrics'))
+      .catch(() => {
+        if (!getAdminCache('admin:dashboard')) setError('Failed to load dashboard metrics')
+      })
   }, [])
 
   const maxDayRevenue = Math.max(1, ...(data?.revenueByDay.map((d) => Number(d.revenue)) || [1]))

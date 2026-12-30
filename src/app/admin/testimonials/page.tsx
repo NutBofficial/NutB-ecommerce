@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Plus, Star, Trash2 } from 'lucide-react'
 import { AdminShell } from '@/components/admin/AdminShell'
-import type { TestimonialDTO } from '@/repositories/cms.repository'
+import type { TestimonialDTO } from '@/lib/db/cms-repo'
 
 export default function AdminTestimonialsPage() {
   const [items, setItems] = useState<TestimonialDTO[]>([])

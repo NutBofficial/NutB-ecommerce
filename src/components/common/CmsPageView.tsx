@@ -1,6 +1,6 @@
 import { display, eyebrow, wrap } from '@/lib/ui/styles'
 import { SparkSvg } from '@/components/common/FigmaArtwork'
-import { getPageBySlug } from '@/repositories/settings.repository'
+import { getPageBySlug } from '@/lib/db/cms-repo'
 
 export async function CmsPageView({
   slug,

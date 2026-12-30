@@ -40,6 +40,8 @@ export default function MyAccountPage() {
   const { user, refreshUser, showToast } = useStore()
   const [tab, setTab] = useState<'orders' | 'profile' | 'addresses'>('orders')
   const [orders, setOrders] = useState<OrderItem[]>([])
+  const [ordersPage, setOrdersPage] = useState(1)
+  const [ordersHasMore, setOrdersHasMore] = useState(false)
   const [addresses, setAddresses] = useState<Address[]>([])
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -63,9 +65,12 @@ export default function MyAccountPage() {
           setPhone(d.user.phone || '')
         }
       })
-    fetch('/api/account/orders')
-      .then((r) => (r.ok ? r.json() : { orders: [] }))
-      .then((d) => setOrders(d.orders || []))
+    fetch('/api/account/orders?page=1&limit=20')
+      .then((r) => (r.ok ? r.json() : { orders: [], hasMore: false }))
+      .then((d) => {
+        setOrders(d.orders || [])
+        setOrdersHasMore(Boolean(d.hasMore))
+      })
     fetch('/api/account/addresses')
       .then((r) => (r.ok ? r.json() : { addresses: [] }))
       .then((d) => setAddresses(d.addresses || []))
@@ -190,6 +195,41 @@ export default function MyAccountPage() {
                   </div>
                 </div>
               ))}
+              {(ordersPage > 1 || ordersHasMore) && (
+                <div className="flex items-center justify-between pt-4 text-xs font-bold">
+                  <button
+                    type="button"
+                    disabled={ordersPage <= 1}
+                    onClick={async () => {
+                      const next = Math.max(1, ordersPage - 1)
+                      const r = await fetch(`/api/account/orders?page=${next}&limit=20`)
+                      const d = await r.json()
+                      setOrders(d.orders || [])
+                      setOrdersHasMore(Boolean(d.hasMore))
+                      setOrdersPage(next)
+                    }}
+                    className="rounded-full border border-ink/20 px-4 py-2 disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <span>Page {ordersPage}</span>
+                  <button
+                    type="button"
+                    disabled={!ordersHasMore}
+                    onClick={async () => {
+                      const next = ordersPage + 1
+                      const r = await fetch(`/api/account/orders?page=${next}&limit=20`)
+                      const d = await r.json()
+                      setOrders(d.orders || [])
+                      setOrdersHasMore(Boolean(d.hasMore))
+                      setOrdersPage(next)
+                    }}
+                    className="rounded-full border border-ink/20 px-4 py-2 disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

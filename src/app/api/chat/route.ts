@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { listPublishedProducts } from '@/repositories/product.repository'
-import { getPublicWebsiteSettings } from '@/repositories/settings.repository'
+import { getCachedAllProducts, getCachedPublicSettings } from '@/lib/cache/store-cache'
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,8 +15,8 @@ export async function POST(req: NextRequest) {
     }
 
     const [products, settings] = await Promise.all([
-      listPublishedProducts().catch(() => []),
-      getPublicWebsiteSettings().catch(() => ({} as Record<string, string>)),
+      getCachedAllProducts().catch(() => []),
+      getCachedPublicSettings().catch(() => ({} as Record<string, string>)),
     ])
 
     const q = userMessage.toLowerCase()

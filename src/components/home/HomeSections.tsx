@@ -30,8 +30,8 @@ import {
   wrap,
 } from '@/components/common/FigmaArtwork'
 import { useStore } from '@/components/common/StoreProvider'
-import type { ServingVideoDTO, TestimonialDTO } from '@/repositories/cms.repository'
-import type { ProductDTO } from '@/types'
+import type { ServingVideoDTO, TestimonialDTO } from '@/lib/db/cms-repo'
+import type { ProductDTO } from '@/types/store'
 
 export const nutbFaqs = [
   [
@@ -87,6 +87,8 @@ export function HeroAndTicker({
             src={bgUrl}
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-35"
           />
         )}
@@ -139,6 +141,8 @@ export function HeroAndTicker({
               <Photo
                 src={mobileImg}
                 alt="NUTB honey-infused nuts and seeds jar"
+                lazy={false}
+                sizes="(max-width: 768px) 384px, 560px"
                 className="absolute inset-0 h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:hidden"
               />
             )}
@@ -146,6 +150,8 @@ export function HeroAndTicker({
               <Photo
                 src={desktopImg}
                 alt="NUTB honey-infused nuts and seeds jar"
+                lazy={true}
+                sizes="(max-width: 768px) 384px, 560px"
                 className="absolute inset-0 hidden h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:block"
               />
             )}
@@ -617,6 +623,7 @@ function VideoCard({
           <iframe
             src={embed}
             title={video.title}
+            loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="size-full border-0"
@@ -630,7 +637,7 @@ function VideoCard({
               muted={muted}
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               className="size-full cursor-pointer object-cover"
             />
 
