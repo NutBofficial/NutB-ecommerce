@@ -77,6 +77,30 @@ const copy = {
     paymentAnswer:
       'ലഭ്യമായ പേയ്മെന്റ് രീതികൾ:\n• UPI (Google Pay, PhonePe, Paytm)\n• ക്രെഡിറ്റ് & ഡെബിറ്റ് കാർഡുകൾ\n• നെറ്റ്ബാങ്കിംഗ് & വാലറ്റുകൾ (Razorpay)\n• വാട്സ്ആപ്പ് ഡയറക്ട് ഓർഡർ',
   },
+  hi: {
+    welcome:
+      'नमस्ते! मैं आपकी क्या मदद कर सकता हूँ? नीचे एक विकल्प चुनें।',
+    typing: 'आपका उत्तर ला रहे हैं...',
+    launcherTag: 'मैं कैसे मदद कर सकता हूँ? NUTB AI',
+    choosePrompt: 'नीचे एक प्रश्न चुनें:',
+    changeLang: 'भाषा बदलें (English / മലയാളം / हिन्दी)',
+    questions: [
+      { key: 'track' as QuestionKey, label: 'मेरा ऑर्डर ट्रैक करें' },
+      { key: 'bestsellers' as QuestionKey, label: 'बेस्ट सेलिंग उत्पाद' },
+      { key: 'delivery' as QuestionKey, label: 'डिलीवरी शुल्क और शिपिंग' },
+      { key: 'payment' as QuestionKey, label: 'भुगतान के तरीके' },
+    ],
+    trackPrompt: 'अपना ऑर्डर स्टेटस देखने के लिए Order ID और Email (या tracking token) दर्ज करें:',
+    orderIdPlaceholder: 'Order ID (जैसे NUTB-2026-0001)',
+    verifierPlaceholder: 'Email या tracking token',
+    trackBtn: 'ऑर्डर ट्रैक करें',
+    trackingLoading: 'जांच हो रही है...',
+    trackError: 'मिलता-जुलता ऑर्डर नहीं मिला। कृपया Order ID और ईमेल जांचें।',
+    bestsellersIntro: 'ये हमारे सबसे लोकप्रिय उत्पाद हैं। विवरण देखने के लिए किसी पर भी क्लिक करें:',
+    noProducts: 'अभी कोई उत्पाद उपलब्ध नहीं है।',
+    paymentAnswer:
+      'उपलब्ध भुगतान तरीके:\n• UPI (Google Pay, PhonePe, Paytm)\n• क्रेडिट और डेबिट कार्ड\n• नेटबैंकिंग और वॉलेट (Razorpay)\n• WhatsApp डायरेक्ट ऑर्डर',
+  },
 } as const
 
 function BeeChatIcon({ className = '' }: { className?: string }) {
@@ -99,7 +123,7 @@ function InlineTrackOrderForm({
   lang,
   onResult,
 }: {
-  lang: 'en' | 'ml'
+  lang: 'en' | 'ml' | 'hi'
   onResult: (summary: string) => void
 }) {
   const [reference, setReference] = useState('')
@@ -181,14 +205,15 @@ function InlineTrackOrderForm({
 export function SupportWidget(_props: { whatsappNumber?: string }) {
   const [open, setOpen] = useState(false)
   const [showTag, setShowTag] = useState(true)
-  const [lang, setLang] = useState<'en' | 'ml'>('en')
+  const [lang, setLang] = useState<'en' | 'ml' | 'hi'>('en')
   const [langSelected, setLangSelected] = useState(false)
   const [sending, setSending] = useState(false)
   const [messages, setMessages] = useState<ChatEntry[]>([
     {
       id: 'lang-ask',
       role: 'assistant',
-      content: 'Hi! Welcome to NUTB. Please choose your language:\nനമസ്കാരം! ദയവായി ഭാഷ തിരഞ്ഞെടുക്കുക:',
+      content:
+        'Hi! Welcome to NUTB. Please choose your language:\nനമസ്കാരം! ദയവായി ഭാഷ തിരഞ്ഞെടുക്കുക:\nनमस्ते! कृपया अपनी भाषा चुनें:',
     },
   ])
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -225,7 +250,7 @@ export function SupportWidget(_props: { whatsappNumber?: string }) {
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [open])
 
-  function selectLanguage(chosen: 'en' | 'ml') {
+  function selectLanguage(chosen: 'en' | 'ml' | 'hi') {
     setLang(chosen)
     setLangSelected(true)
     setMessages((prev) => [
@@ -233,7 +258,7 @@ export function SupportWidget(_props: { whatsappNumber?: string }) {
       {
         id: `u-lang-${Date.now()}`,
         role: 'user',
-        content: chosen === 'en' ? 'English' : 'മലയാളം',
+        content: chosen === 'en' ? 'English' : chosen === 'ml' ? 'മലയാളം' : 'हिन्दी',
       },
       {
         id: `a-welcome-${Date.now()}`,
@@ -250,7 +275,7 @@ export function SupportWidget(_props: { whatsappNumber?: string }) {
       {
         id: `lang-ask-${Date.now()}`,
         role: 'assistant',
-        content: 'Please choose your language:\nദയവായി ഭാഷ തിരഞ്ഞെടുക്കുക:',
+        content: 'Please choose your language:\nദയവായി ഭാഷ തിരഞ്ഞെടുക്കുക:\nकृपया अपनी भाषा चुनें:',
       },
     ])
   }
@@ -471,20 +496,27 @@ export function SupportWidget(_props: { whatsappNumber?: string }) {
               )}
 
               {!sending && !langSelected && (
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="grid grid-cols-3 gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => selectLanguage('en')}
-                    className="rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-center text-xs font-extrabold text-ink shadow-2xs transition hover:border-cobalt hover:bg-cobalt hover:text-white"
+                    className="rounded-xl border border-ink/15 bg-white px-2.5 py-2.5 text-center text-xs font-extrabold text-ink shadow-2xs transition hover:border-cobalt hover:bg-cobalt hover:text-white"
                   >
                     English
                   </button>
                   <button
                     type="button"
                     onClick={() => selectLanguage('ml')}
-                    className="rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-center text-xs font-extrabold text-ink shadow-2xs transition hover:border-cobalt hover:bg-cobalt hover:text-white"
+                    className="rounded-xl border border-ink/15 bg-white px-2.5 py-2.5 text-center text-xs font-extrabold text-ink shadow-2xs transition hover:border-cobalt hover:bg-cobalt hover:text-white"
                   >
                     മലയാളം
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectLanguage('hi')}
+                    className="rounded-xl border border-ink/15 bg-white px-2.5 py-2.5 text-center text-xs font-extrabold text-ink shadow-2xs transition hover:border-cobalt hover:bg-cobalt hover:text-white"
+                  >
+                    हिन्दी
                   </button>
                 </div>
               )}
@@ -540,9 +572,17 @@ export function SupportWidget(_props: { whatsappNumber?: string }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? 'Close NUTB AI' : 'Open NUTB AI'}
-        className={`grid size-14 place-items-center rounded-full bg-ink text-white shadow-2xl ring-2 ring-honey transition hover:-translate-y-0.5 sm:size-15 ${!open ? 'motion-safe:animate-[bee-pulse_2.2s_ease-in-out_infinite]' : ''}`}
+        className={`grid size-14 place-items-center overflow-hidden rounded-full bg-white text-ink shadow-2xl ring-2 ring-honey transition hover:-translate-y-0.5 sm:size-15 ${!open ? 'motion-safe:animate-[bee-pulse_2.2s_ease-in-out_infinite]' : ''}`}
       >
-        {open ? <X size={24} /> : <BeeChatIcon className="size-10" />}
+        {open ? (
+          <X size={24} />
+        ) : (
+          <img
+            src="/images/logo/Nutb-aichatbot.jpeg"
+            alt="NUTB AI"
+            className="size-full object-cover"
+          />
+        )}
       </button>
     </div>
   )
