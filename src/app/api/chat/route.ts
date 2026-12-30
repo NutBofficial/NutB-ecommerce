@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { listPublishedProducts } from '@/repositories/product.repository'
-import { getPublicWebsiteSettings } from '@/repositories/settings.repository'
+import { getCachedAllProducts, getCachedPublicSettings } from '@/lib/cache/store-cache'
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,8 +15,8 @@ export async function POST(req: NextRequest) {
     }
 
     const [products, settings] = await Promise.all([
-      listPublishedProducts().catch(() => []),
-      getPublicWebsiteSettings().catch(() => ({} as Record<string, string>)),
+      getCachedAllProducts().catch(() => []),
+      getCachedPublicSettings().catch(() => ({} as Record<string, string>)),
     ])
 
     const q = userMessage.toLowerCase()
@@ -64,7 +63,7 @@ export async function POST(req: NextRequest) {
         suggestedLinks = [{ label: 'ചെക്ക്ഔട്ട്', href: '/checkout?method=whatsapp' }]
       } else if (isPayment) {
         reply = `Razorpay (UPI, കാർഡുകൾ, നെറ്റ്ബാങ്കിംഗ്) വഴിയോ WhatsApp ഓർഡർ വഴിയോ സുരക്ഷിതമായി പണമടയ്ക്കാം.`
-        suggestedLinks = [{ label: 'കാർട്ട് കാണുക', href: '/cart' }]
+        suggestedLinks = [{ label: 'ചെക്ക്ഔട്ട്', href: '/checkout' }]
       } else if (isReturn) {
         reply = `ജാറിന് എന്തെങ്കിലും കേടുപാടുകൾ സംഭവിച്ചാൽ ഡെലിവറി കഴിഞ്ഞ് 48 മണിക്കൂറിനുള്ളിൽ ${contactEmail} എന്ന വിലാസത്തിൽ ബന്ധപ്പെടുക.`
         suggestedLinks = [{ label: 'റീഫണ്ട് പോളിസി', href: '/return-refund-policy' }]
@@ -105,7 +104,7 @@ export async function POST(req: NextRequest) {
       suggestedLinks = [{ label: 'Go to Checkout', href: '/checkout?method=whatsapp' }]
     } else if (isPayment) {
       reply = `We accept secure online payments via Razorpay (UPI, Credit/Debit Cards, Netbanking, Wallets) as well as direct WhatsApp Orders.`
-      suggestedLinks = [{ label: 'View Cart', href: '/cart' }]
+      suggestedLinks = [{ label: 'Go to Checkout', href: '/checkout' }]
     } else if (isReturn) {
       reply = `If your jar arrives damaged or tampered with, contact us within 48 hours of delivery at ${contactEmail} for a replacement or refund.`
       suggestedLinks = [{ label: 'Return Policy', href: '/return-refund-policy' }]

@@ -3,10 +3,10 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-interface AdminInfo {
+export interface AdminInfo {
   name: string
   email: string
-  roleSlug?: string
+  type?: 'admin'
 }
 
 const AdminAuthContext = createContext<{
@@ -15,17 +15,22 @@ const AdminAuthContext = createContext<{
   clearAdmin: () => void
 }>({
   admin: null,
-  loading: true,
+  loading: false,
   clearAdmin: () => undefined,
 })
 
-export function AdminAuthProvider({ children }: { children: ReactNode }) {
+export function AdminAuthProvider({
+  children,
+  initialAdmin = null,
+}: {
+  children: ReactNode
+  initialAdmin?: AdminInfo | null
+}) {
   const pathname = usePathname()
   const router = useRouter()
-  const [admin, setAdmin] = useState<AdminInfo | null>(null)
-  const [loading, setLoading] = useState(true)
-
+  const [admin, setAdmin] = useState<AdminInfo | null>(initialAdmin)
   const isLoginPage = pathname === '/admin/login'
+  const [loading, setLoading] = useState(!isLoginPage && !initialAdmin)
 
   useEffect(() => {
     if (isLoginPage) {

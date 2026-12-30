@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import { testDatabaseConnection } from '@/lib/db/connection'
-import { isRazorpayConfigured } from '@/lib/razorpay/client'
-import { isBrevoConfigured } from '@/lib/brevo/client'
-import { isWhatsAppCloudConfigured } from '@/lib/whatsapp/client'
+import { testDatabaseConnection } from '@/lib/db/pool'
+import { isRazorpayConfigured } from '@/lib/razorpay'
+import { isBrevoConfigured } from '@/lib/brevo'
+import { isWhatsAppCloudConfigured } from '@/lib/whatsapp'
 
 export async function GET() {
   const db = await testDatabaseConnection()

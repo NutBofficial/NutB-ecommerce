@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useState, type FormEvent } from 'react'
 import { Facebook, Instagram, MapPin, MessageCircle, Plus } from 'lucide-react'
 import { Photo, wrap } from '@/components/common/FigmaArtwork'
@@ -21,6 +23,72 @@ const policyLinks = [
   { label: 'Returns & Refunds', href: '/return-refund-policy' },
 ]
 
+function FooterAccordion({
+  title,
+  links,
+}: {
+  title: string
+  links: Array<{ label: string; href: string }>
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="border-t border-white/15 sm:border-t-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-12 w-full items-center justify-between py-2 text-left text-xs font-extrabold uppercase tracking-wider text-honey sm:hidden"
+      >
+        <span>{title}</span>
+        <Plus
+          size={17}
+          className={`shrink-0 transition-transform duration-300 ${open ? 'rotate-45' : ''}`}
+        />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.ul
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-2.5 overflow-hidden pb-4 sm:hidden"
+          >
+            {links.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="block py-0.5 text-sm font-medium text-white/80 transition hover:text-honey"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+
+      <div className="hidden sm:block">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-honey">{title}</h3>
+        <ul className="mt-4 space-y-2.5">
+          {links.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="text-sm font-medium text-white/80 transition hover:text-honey"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export function SiteFooter({
   whatsappNumber,
   businessAddress,
@@ -30,6 +98,8 @@ export function SiteFooter({
   businessAddress?: string
   siteTagline?: string
 }) {
+  const pathname = usePathname()
+  const isHome = pathname === '/'
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
 
@@ -48,142 +118,95 @@ export function SiteFooter({
   }
 
   return (
-    <footer className="border-t border-ink/10 bg-white text-ink">
-      <div className={`${wrap} py-9 sm:py-12`}>
-        <div className="grid gap-7 lg:grid-cols-[1.25fr_.75fr] lg:items-start">
-          {/* Email subscribe & location: TOP & centered on mobile, RIGHT on desktop */}
-          <div className="order-1 space-y-4 text-center lg:order-2 lg:text-left">
-            <div className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-bold text-white shadow-sm lg:w-auto lg:justify-start">
-              <MapPin size={16} className="shrink-0 text-honey" />
-              <span>{businessAddress || 'Kochi, Kerala, India'} · Crafted since 2023</span>
-            </div>
-
-            <div>
-              <p className="text-sm font-extrabold text-ink">
-                Fresh batch alerts & sweet offers in your inbox
-              </p>
-              <form onSubmit={handleSubscribe} className="mt-2.5 flex flex-col gap-2 sm:flex-row">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  aria-label="Email address for updates"
-                  className="min-h-11 flex-1 rounded-xl border border-ink/15 bg-cream px-3.5 text-center text-sm font-medium text-ink focus:border-cobalt focus:outline-none sm:text-left"
-                />
-                <button
-                  type="submit"
-                  className="min-h-11 shrink-0 rounded-xl bg-cobalt px-6 text-sm font-extrabold text-white transition hover:bg-ink"
-                >
-                  {subscribed ? 'Subscribed!' : 'Subscribe'}
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {/* Brand, slogan, socials, and links: BOTTOM on mobile, LEFT on desktop */}
-          <div className="order-2 text-center lg:order-1 lg:text-left">
-            <Link
-              href="/"
-              aria-label="NUTB home"
-              className="mx-auto inline-flex min-h-11 items-center lg:mx-0"
-            >
-              <Photo src="/images/logo/NUTB-logo.png" alt="NUTB" className="w-28 object-contain sm:w-[140px]" />
+    <footer className={`bg-black text-white ${isHome ? '' : 'hidden sm:block'}`}>
+      <div className={`${wrap} py-10 sm:py-14`}>
+        <div className="grid gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+          {/* Brand column */}
+          <div className="space-y-4">
+            <Link href="/" aria-label="NUTB home" className="inline-flex items-center">
+              <Photo
+                src="/images/logo/NUTB-logo1.png"
+                alt="NUTB"
+                className="w-28 object-contain sm:w-[132px]"
+              />
             </Link>
-            <p className="mt-2 text-sm font-bold text-cobalt">
+            <p className="max-w-xs text-sm leading-relaxed text-white/75">
               {siteTagline || 'Go nuts. Stay golden.'} · Honey-infused nuts & seeds crafted in Kerala.
             </p>
-
-            {/* Social icons */}
-            <div className="mt-4 flex items-center justify-center gap-2.5 lg:justify-start">
+            <p className="flex items-center gap-2 text-xs font-semibold text-white/70">
+              <MapPin size={15} className="shrink-0 text-honey" />
+              <span>{businessAddress || 'Kochi, Kerala, India'} · Crafted since 2023</span>
+            </p>
+            <div className="flex items-center gap-2.5 pt-1">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="NUTB on Instagram"
-                className="grid size-10 place-items-center rounded-full bg-cream text-ink transition hover:bg-honey"
+                className="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-honey hover:text-ink"
               >
-                <Instagram size={18} />
+                <Instagram size={17} />
               </a>
               <a
                 href="https://facebook.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="NUTB on Facebook"
-                className="grid size-10 place-items-center rounded-full bg-cream text-ink transition hover:bg-honey"
+                className="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-honey hover:text-ink"
               >
-                <Facebook size={18} />
+                <Facebook size={17} />
               </a>
               <a
                 href={`https://wa.me/${waNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with NUTB on WhatsApp"
-                className="grid size-10 place-items-center rounded-full bg-cream text-ink transition hover:bg-honey"
+                className="grid size-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-honey hover:text-ink"
               >
-                <MessageCircle size={18} />
+                <MessageCircle size={17} />
               </a>
             </div>
+          </div>
 
-            {/* Mobile collapsible + links */}
-            <div className="mt-6 border-t border-ink/12 pt-4 lg:hidden">
-              <details className="group text-left">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-extrabold text-ink [&::-webkit-details-marker]:hidden">
-                  <span>Quick Links</span>
-                  <span className="text-cobalt transition-transform duration-200 group-open:rotate-45">
-                    <Plus size={18} />
-                  </span>
-                </summary>
-                <nav aria-label="Mobile footer navigation" className="grid grid-cols-2 gap-x-4 gap-y-2.5 pb-2 pt-2">
-                  {primaryLinks.map((n) => (
-                    <Link
-                      key={n.href}
-                      href={n.href}
-                      className="py-1 text-sm font-bold text-ink/85 transition hover:text-cobalt"
-                    >
-                      {n.label}
-                    </Link>
-                  ))}
-                </nav>
-              </details>
-            </div>
+          <FooterAccordion title="Quick Links" links={primaryLinks} />
+          <FooterAccordion title="Policies" links={policyLinks} />
 
-            {/* Desktop links */}
-            <div className="mt-6 hidden border-t border-ink/12 pt-5 lg:block">
-              <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2.5">
-                {primaryLinks.map((n) => (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    className="text-sm font-extrabold text-ink transition hover:text-cobalt"
-                  >
-                    {n.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
+          {/* Newsletter */}
+          <div className="border-t border-white/15 pt-5 sm:border-t-0 sm:pt-0">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-honey">
+              Newsletter
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-white/80 sm:mt-4">
+              Fresh batch alerts & sweet offers in your inbox.
+            </p>
+            <form onSubmit={handleSubscribe} className="mt-3 flex flex-col gap-2.5 sm:flex-row lg:flex-col">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                aria-label="Email address for updates"
+                className="min-h-11 flex-1 rounded-xl bg-white/10 px-3.5 text-base font-medium text-white placeholder:text-white/50 focus:outline-none sm:text-sm"
+              />
+              <button
+                type="submit"
+                className="min-h-11 shrink-0 rounded-xl bg-honey px-5 text-sm font-extrabold text-ink transition hover:bg-white"
+              >
+                {subscribed ? 'Subscribed!' : 'Subscribe'}
+              </button>
+            </form>
           </div>
         </div>
       </div>
 
-      {/* Bottom dark bar */}
-      <div className="bg-ink text-white">
+      {/* Bottom copyright bar */}
+      <div className="border-t border-white/15 bg-black text-white">
         <div
-          className={`${wrap} flex flex-col items-center justify-between gap-2.5 py-4 text-xs text-white/80 sm:flex-row`}
+          className={`${wrap} flex flex-col items-center justify-between gap-2 py-4 text-xs text-white/65 sm:flex-row`}
         >
-          <div className="no-scrollbar flex w-full flex-nowrap items-center justify-center gap-x-2 overflow-x-auto whitespace-nowrap text-[11px] sm:w-auto sm:justify-start sm:gap-x-3 sm:text-xs">
-            {policyLinks.map((p, i) => (
-              <span key={p.href} className="inline-flex shrink-0 items-center gap-2 sm:gap-3">
-                <Link href={p.href} className="font-semibold hover:text-honey">
-                  {p.label}
-                </Link>
-                {i < policyLinks.length - 1 && <span className="text-honey/70">|</span>}
-              </span>
-            ))}
-          </div>
-
-          <p>© {new Date().getFullYear()} NUTB · All rights reserved.</p>
+          <p>© {new Date().getFullYear()} NUTB. All rights reserved.</p>
+          <p>Crafted in Kerala since 2023</p>
         </div>
       </div>
     </footer>

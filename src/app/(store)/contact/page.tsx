@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
-import { eyebrow, sectionTitle, wrap } from '@/lib/ui/styles'
+import { display, eyebrow, reveal, wrap } from '@/lib/ui/styles'
 import { SparkSvg } from '@/components/common/FigmaArtwork'
 import { getCachedPublicSettings } from '@/lib/cache/store-cache'
-import { getPageBySlug } from '@/repositories/settings.repository'
+import { getPageBySlug } from '@/lib/db/cms-repo'
 import { ContactFormClient } from '@/components/common/ContactFormClient'
 
 export const dynamic = 'force-dynamic'
@@ -31,56 +31,60 @@ export default async function ContactPage() {
 
   return (
     <section className="bg-[#0824a2] text-white">
-      <div className={`${wrap} grid min-h-[75vh] gap-8 pt-16 pb-20 md:grid-cols-[1fr_1.05fr] md:items-start md:gap-12 md:pt-22`}>
-        <div>
-          <p className={`${eyebrow} mb-3 text-honey`}>
-            Get in touch
-          </p>
-          <h1 className={sectionTitle}>Contact us.</h1>
-          <p className="mt-4 max-w-md leading-relaxed text-[#eef1ff]">{intro}</p>
+      <div className={`${wrap} ${reveal} grid min-h-[75vh] gap-8 pt-16 pb-20 md:grid-cols-[1fr_1.05fr] md:items-stretch md:gap-12 md:pt-22`}>
+        <div className="flex flex-col justify-between">
+          <div>
+            <p className={`${eyebrow} mb-2 text-honey`}>
+              <SparkSvg size={16} /> Get in touch
+            </p>
+            <h1 className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}>
+              Contact us.
+            </h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#eef1ff]">{intro}</p>
+          </div>
 
-          <div className="mt-8 space-y-3">
+          <div className="mt-6 space-y-3">
             <a
               href={`https://wa.me/${waNumber}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 transition hover:bg-white/15"
+              className="flex items-center gap-3.5 rounded-2xl bg-white/10 p-3.5 transition hover:bg-white/15"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
-                <MessageCircle size={20} />
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
+                <MessageCircle size={18} />
               </span>
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-honey">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-honey">
                   WhatsApp Orders & Chat
                 </p>
-                <p className="text-base font-extrabold">+{waNumber}</p>
+                <p className="text-sm font-extrabold">+{waNumber}</p>
               </div>
             </a>
 
-            <div className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-honey text-ink">
-                <Phone size={20} />
+            <div className="flex items-center gap-3.5 rounded-2xl bg-white/10 p-3.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-honey text-ink">
+                <Phone size={18} />
               </span>
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-honey">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-honey">
                   Contact Phone
                 </p>
-                <p className="text-base font-extrabold">{phone}</p>
+                <p className="text-sm font-extrabold">{phone}</p>
               </div>
             </div>
 
             <a
               href={`mailto:${email}`}
-              className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 transition hover:bg-white/15"
+              className="flex items-center gap-3.5 rounded-2xl bg-white/10 p-3.5 transition hover:bg-white/15"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-honey text-ink">
-                <Mail size={20} />
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-honey text-ink">
+                <Mail size={18} />
               </span>
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-honey">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-honey">
                   Email
                 </p>
-                <p className="text-base font-extrabold">{email}</p>
+                <p className="text-sm font-extrabold">{email}</p>
               </div>
             </a>
 
@@ -89,28 +93,28 @@ export default async function ContactPage() {
                 href={locationMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4 transition hover:bg-white/15"
+                className="flex items-center gap-3.5 rounded-2xl bg-white/10 p-3.5 transition hover:bg-white/15"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-honey text-ink">
-                  <MapPin size={20} />
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-honey text-ink">
+                  <MapPin size={18} />
                 </span>
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-honey">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-honey">
                     Location · Open Map ↗
                   </p>
-                  <p className="text-base font-extrabold">{address}</p>
+                  <p className="text-sm font-extrabold">{address}</p>
                 </div>
               </a>
             ) : (
-              <div className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-honey text-ink">
-                  <MapPin size={20} />
+              <div className="flex items-center gap-3.5 rounded-2xl bg-white/10 p-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-honey text-ink">
+                  <MapPin size={18} />
                 </span>
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-honey">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-honey">
                     Location
                   </p>
-                  <p className="text-base font-extrabold">{address}</p>
+                  <p className="text-sm font-extrabold">{address}</p>
                 </div>
               </div>
             )}

@@ -1,13 +1,13 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { DatabaseStateBanner } from '@/components/common/DatabaseStateBanner'
 import {
+  display,
   eyebrow,
+  goldButton,
   outlineButton,
-  sectionTitle,
+  reveal,
   wrap,
 } from '@/lib/ui/styles'
-import { SparkSvg } from '@/components/common/FigmaArtwork'
 import {
   GiftSection,
   HeroAndTicker,
@@ -29,10 +29,10 @@ import {
   getCachedPublicSettings,
   getCachedServingVideos,
 } from '@/lib/cache/store-cache'
-import type { ServingVideoDTO, TestimonialDTO } from '@/repositories/cms.repository'
-import type { ProductDTO } from '@/types'
+import type { ServingVideoDTO, TestimonialDTO } from '@/lib/db/cms-repo'
+import type { ProductDTO } from '@/types/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export default async function HomePage() {
   let products: ProductDTO[] = []
@@ -145,17 +145,21 @@ export default async function HomePage() {
       <HeroAndTicker hero={hero} />
 
       <section className="bg-cream text-ink">
-        <div className={`${wrap} py-16 md:py-22`}>
+        <div className={`${wrap} ${reveal} py-16 md:py-22`}>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className={`${eyebrow} mb-3 text-cobalt`}>
-              The NUTB pantry
+                The NUTB pantry
               </p>
-              <h2 className={sectionTitle}>Meet the crunch.</h2>
+              <h2 className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}>
+                Meet the crunch.
+              </h2>
             </div>
-            <Link href="/shop" className={outlineButton}>
-              Shop all <ArrowRight size={18} />
-            </Link>
+            <div className="hidden sm:block">
+              <Link href="/shop" className={outlineButton}>
+                Shop all
+              </Link>
+            </div>
           </div>
 
           {dbError ? (
@@ -170,7 +174,14 @@ export default async function HomePage() {
               message="Run `npm run db:migrate` and `npm run db:seed`, or add products from the Admin Dashboard."
             />
           ) : (
-            <ProductShowcaseGrid products={products} />
+            <>
+              <ProductShowcaseGrid products={products} />
+              <div className="mt-6 flex justify-center sm:hidden">
+                <Link href="/shop" className={`${goldButton} w-full max-w-xs`}>
+                  Shop all
+                </Link>
+              </div>
+            </>
           )}
         </div>
       </section>

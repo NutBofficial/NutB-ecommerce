@@ -2,14 +2,10 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft,
-  ArrowRight,
-  Box,
   Droplet,
   Maximize2,
-  Pause,
   Play,
   Plus,
   Quote,
@@ -25,7 +21,6 @@ import {
   goldButton,
   Honeycomb,
   HoneyEdge,
-  outlineButton,
   Photo,
   reveal,
   rupees,
@@ -35,8 +30,8 @@ import {
   wrap,
 } from '@/components/common/FigmaArtwork'
 import { useStore } from '@/components/common/StoreProvider'
-import type { ServingVideoDTO, TestimonialDTO } from '@/repositories/cms.repository'
-import type { ProductDTO } from '@/types'
+import type { ServingVideoDTO, TestimonialDTO } from '@/lib/db/cms-repo'
+import type { ProductDTO } from '@/types/store'
 
 export const nutbFaqs = [
   [
@@ -75,7 +70,6 @@ export function HeroAndTicker({
   heroBgImageUrl?: string | null
   hero?: HeroInfo
 }) {
-  const [motionPaused, setMotionPaused] = useState(false)
   const bgUrl = hero?.bgImage || heroBgImageUrl
   const desktopImg = hero?.desktopImage || ''
   const mobileImg = hero?.mobileImage || desktopImg
@@ -93,6 +87,8 @@ export function HeroAndTicker({
             src={bgUrl}
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-35"
           />
         )}
@@ -105,17 +101,21 @@ export function HeroAndTicker({
         <div
           className={`${wrap} relative grid items-center gap-2 pt-14 pb-7 md:min-h-[565px] md:grid-cols-[.94fr_1.06fr] md:gap-0 md:pt-15 md:pb-9`}
         >
-          <div className="relative z-10 animate-[rise_.65s_ease-out_both]">
-            <h1 className={`${display} text-[clamp(2.7rem,7.65vw,7.1rem)] leading-[.9] tracking-[-.05em]`}>
-              <span className="block">{heading1}</span>
-              <span className="mt-1.5 block text-honey italic">{heading2}</span>
+          <div className="relative z-10">
+            <h1 className={`${display} text-[clamp(2.35rem,6.4vw,5.8rem)] leading-[.9] tracking-[-.05em]`}>
+              <span className="block motion-safe:animate-[slide-in-left_.55s_cubic-bezier(.22,1,.36,1)_0.05s_both]">
+                {heading1}
+              </span>
+              <span className="mt-1.5 block text-honey italic motion-safe:animate-[slide-in-left_.55s_cubic-bezier(.22,1,.36,1)_0.18s_both]">
+                {heading2}
+              </span>
             </h1>
-            <p className="mt-6 max-w-[390px] text-base leading-relaxed text-[#f1f3ff] sm:text-lg">
+            <p className="mt-5 max-w-[360px] text-sm leading-relaxed text-[#f1f3ff] sm:text-base motion-safe:animate-[slide-in-left_.55s_cubic-bezier(.22,1,.36,1)_0.31s_both]">
               {description}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4 motion-safe:animate-[slide-in-left_.55s_cubic-bezier(.22,1,.36,1)_0.44s_both]">
               <Link href={ctaUrl} className={goldButton}>
-                {ctaLabel} <ArrowRight size={19} />
+                {ctaLabel}
               </Link>
               <Link
                 href="/story"
@@ -141,19 +141,21 @@ export function HeroAndTicker({
               <Photo
                 src={mobileImg}
                 alt="NUTB honey-infused nuts and seeds jar"
-                className={`absolute inset-0 h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:hidden ${motionPaused ? '[animation-play-state:paused]' : ''
-                  }`}
+                lazy={false}
+                sizes="(max-width: 768px) 384px, 560px"
+                className="absolute inset-0 h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:hidden"
               />
             )}
             {desktopImg && (
               <Photo
                 src={desktopImg}
                 alt="NUTB honey-infused nuts and seeds jar"
-                className={`absolute inset-0 hidden h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:block ${motionPaused ? '[animation-play-state:paused]' : ''
-                  }`}
+                lazy={true}
+                sizes="(max-width: 768px) 384px, 560px"
+                className="absolute inset-0 hidden h-full w-full animate-[float_6s_ease-in-out_infinite] object-contain md:block"
               />
             )}
-            <div className="absolute top-[10%] right-[1%] grid size-[5.2rem] rotate-12 place-content-center rounded-full border border-honey bg-honey text-center font-display text-xl leading-[.83] font-extrabold text-ink outline outline-1 outline-offset-4 outline-honey sm:size-[6.2rem] sm:text-2xl lg:top-[14%] lg:right-[6%]">
+            <div className="absolute top-[10%] right-[1%] grid size-[5.2rem] place-content-center rounded-full border border-honey bg-honey text-center font-display text-xl leading-[.83] font-extrabold text-ink outline outline-1 outline-offset-4 outline-honey sm:size-[6.2rem] sm:text-2xl lg:top-[14%] lg:right-[6%]">
               <span className="mb-1 text-[12px] leading-none tracking-wider">MADE IN</span>
               KERALA
               <span className="mt-1 text-[12px] leading-none tracking-wider">SINCE ’23</span>
@@ -162,15 +164,14 @@ export function HeroAndTicker({
         </div>
       </section>
 
-      <div className="relative border-y border-ink/15 bg-honey text-ink">
+      <div className="relative border-y border-ink/15 bg-honey text-white">
         <div
-          className="overflow-hidden py-3.5 pr-12"
+          className="overflow-hidden py-4 sm:py-5"
           aria-label="Real honey, nuts and seeds, crafted in Kerala"
         >
           <div
             aria-hidden="true"
-            className={`flex w-max animate-[ticker_27s_linear_infinite] motion-reduce:animate-none ${motionPaused ? '[animation-play-state:paused]' : ''
-              }`}
+            className="flex w-max animate-[ticker_27s_linear_infinite] motion-reduce:animate-none"
           >
             {[0, 1].map((set) => (
               <div className="flex shrink-0 items-center" key={set}>
@@ -186,9 +187,9 @@ export function HeroAndTicker({
                 ].map((label, i) => (
                   <span
                     key={i}
-                    className={`${display} flex shrink-0 items-center gap-8 px-4 text-xl tracking-[.06em]`}
+                    className={`${display} flex shrink-0 items-center gap-8 px-4 text-2xl tracking-[.06em]`}
                   >
-
+                    <span aria-hidden="true" className="size-2 rounded-full bg-current" />
                     {label}
                   </span>
                 ))}
@@ -196,15 +197,6 @@ export function HeroAndTicker({
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setMotionPaused((p) => !p)}
-          aria-label="Pause decorative motion"
-          aria-pressed={motionPaused}
-          className="absolute inset-y-0 right-0 grid min-w-12 place-items-center border-l border-ink/25 bg-honey shadow-[-6px_0_10px_#ffc928] hover:bg-[#ffde55] motion-reduce:hidden"
-        >
-          {motionPaused ? <Play size={18} /> : <Pause size={18} />}
-        </button>
       </div>
     </>
   )
@@ -237,38 +229,78 @@ export function HoneyStory({
   if (!founderHeading && !founderName && !founderBio) return null
 
   return (
-    <section aria-labelledby="honey-story-title" className="relative isolate overflow-hidden bg-[#0824a2] text-white">
-      <Honeycomb className="top-full -right-10 w-56 -translate-y-1/2 text-white/15 sm:-right-24 sm:w-[32rem]" />
-      <div className={`${wrap} ${reveal} relative pt-20 pb-18 md:pt-26 md:pb-25`}>
-        <p className={`${eyebrow} mb-5 text-honey`}>
-          {founderEyebrow}
-        </p>
-        <div className="grid items-center md:grid-cols-12 md:items-start">
-          <div className="group relative aspect-[1.25] overflow-hidden rounded-t-2xl ring-1 ring-white/20 md:col-start-1 md:col-end-8 md:row-start-1 md:aspect-[1.35] md:rounded-2xl">
-            {founderImage && (
-              <Photo
-                src={founderImage}
-                alt={founderName}
-                lazy
-                className="size-full object-cover transition duration-700 group-hover:scale-105"
+    <section
+      aria-labelledby="honey-story-title"
+      className="relative isolate overflow-hidden bg-[#061c8a] text-white"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_22%_35%,#1c52ff_0%,transparent_55%),radial-gradient(circle_at_85%_80%,#04125a_0%,transparent_60%)]"
+      />
+      <Honeycomb className="top-8 -right-12 w-56 text-white/10 sm:-right-20 sm:w-[34rem]" />
+
+      <div className={`${wrap} ${reveal} relative py-12 md:py-28`}>
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left: Layered portrait frame */}
+          <div className="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-2.5 -rotate-3 rounded-[2rem] bg-gradient-to-br from-honey via-[#ffcf2d] to-[#d98702] opacity-95 shadow-xl"
+            />
+            <div className="group relative aspect-[4/4.5] overflow-hidden rounded-[1.75rem] bg-ink shadow-2xl ring-1 ring-white/25">
+              {founderImage && (
+                <Photo
+                  src={founderImage}
+                  alt={founderName}
+                  lazy
+                  className="size-full object-cover transition duration-700 group-hover:scale-105"
+                />
+              )}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent"
               />
-            )}
-            <span className="absolute bottom-4 left-4 rounded-full bg-ink px-3.5 py-1.5 text-xs font-extrabold tracking-widest text-white">
-              {founderName} · {founderRole}
-            </span>
+            </div>
           </div>
-          <div className="relative z-10 rounded-b-2xl bg-honey p-6 text-ink shadow-xl sm:p-10 md:col-start-7 md:col-end-13 md:row-start-1 md:mt-16 md:rounded-2xl">
-            <BeeMark className="pointer-events-none absolute top-6 right-6 hidden w-18 rotate-17 text-ink/30 lg:block" />
-            <Heading id="honey-story-title" className={`${sectionTitle} relative`}>
+
+          {/* Right: Editorial story & glassmorphic quote card */}
+          <div className="relative lg:col-span-7">
+            <BeeMark className="pointer-events-none absolute -top-6 right-0 hidden w-24 rotate-12 text-white/10 lg:block" />
+            {founderEyebrow && (
+              <p className={`${eyebrow} text-honey`}>
+                {founderEyebrow}
+              </p>
+            )}
+            <Heading
+              id="honey-story-title"
+              className={`${display} mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[.95] tracking-[-.04em] text-white`}
+            >
               {founderHeading}
             </Heading>
-            <p className="relative mt-4 text-sm font-extrabold uppercase tracking-wider text-cobalt">
-              {founderName}
-            </p>
-            <p className="relative mt-3 max-w-md leading-relaxed">{founderBio}</p>
-            <Link href={standalone ? '/shop' : '/story'} className={`${blueButton} relative mt-6`}>
-              {standalone ? 'Find your jar' : 'Our story'} <ArrowRight size={18} />
-            </Link>
+
+            <div className="relative mt-6 rounded-2xl bg-white/8 p-5 shadow-xl ring-1 ring-white/15 backdrop-blur-md sm:p-6">
+              <Quote size={24} className="mb-2 text-honey/75" />
+              <p className="text-sm leading-relaxed text-[#eef1ff] sm:text-base">
+                {founderBio}
+              </p>
+              <div className="mt-5 flex items-center gap-3 border-t border-white/12 pt-4">
+                <span aria-hidden="true" className="h-7 w-1 rounded-full bg-honey" />
+                <div>
+                  <p className="text-sm font-extrabold uppercase tracking-wider text-honey">
+                    {founderName}
+                  </p>
+                  {founderRole && (
+                    <p className="text-xs font-medium text-white/75">{founderRole}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-7 flex justify-center lg:justify-start">
+              <Link href={standalone ? '/shop' : '/story'} className={goldButton}>
+                {standalone ? 'Find your jar' : 'Our story'}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -284,9 +316,18 @@ export interface ShowcaseInfo {
 
 export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
   const [activeIdx, setActiveIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
   const items =
     showcase?.items?.filter((item) => item.tab || item.title || item.description || item.imageUrl) ??
     []
+
+  useEffect(() => {
+    if (items.length <= 1 || paused) return
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % items.length)
+    }, 4500)
+    return () => clearInterval(timer)
+  }, [items.length, paused])
 
   if (!items.length) return null
 
@@ -299,21 +340,24 @@ export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
       className="relative isolate overflow-hidden bg-[#0824a2] text-white"
     >
       <Honeycomb className="top-full -right-10 w-56 -translate-y-1/2 text-white/15 sm:-right-24 sm:w-[32rem]" />
-      <div className={`${wrap} ${reveal} relative py-12 md:py-14`}>
-        <div className="mb-5 flex flex-col items-center gap-3 text-center md:mb-6">
+      <div className={`${wrap} ${reveal} relative py-10 md:py-20`}>
+        <div className="mb-8 flex flex-col items-center gap-4 text-center md:mb-10">
           <div className="w-full">
             {showcase?.eyebrow && (
-              <p className={`${eyebrow} mb-2 justify-center text-honey md:mb-3`}>
+              <p className={`${eyebrow} mb-2 justify-center text-honey`}>
                 {showcase.eyebrow}
               </p>
             )}
-            <h2 id="home-showcase-title" className={sectionTitle}>
+            <h2
+              id="home-showcase-title"
+              className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
+            >
               {showcase?.heading || ''}
             </h2>
           </div>
 
           <div
-            className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:justify-center sm:gap-3"
+            className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:justify-center sm:gap-2.5"
             role="tablist"
             aria-label="Brand highlights"
           >
@@ -326,19 +370,12 @@ export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveIdx(idx)}
-                  className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-full px-1.5 py-1 text-[10px] leading-tight font-extrabold whitespace-nowrap transition sm:min-h-11 sm:gap-2 sm:px-5 sm:text-sm ${
+                  className={`inline-flex min-h-9 items-center justify-center rounded-full px-3 py-1 text-[11px] leading-tight font-extrabold whitespace-nowrap transition sm:min-h-10 sm:px-5 sm:text-xs ${
                     isActive
                       ? 'bg-honey text-ink shadow-md'
-                      : 'border border-white/30 bg-white/10 text-white hover:bg-white/20'
+                      : 'bg-white/10 text-white hover:bg-white/20'
                   }`}
                 >
-                  <span
-                    className={`grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-black sm:size-6 sm:text-[11px] ${
-                      isActive ? 'bg-ink text-honey' : 'bg-white/20 text-white'
-                    }`}
-                  >
-                    0{idx + 1}
-                  </span>
                   <span>{item.tab || item.title}</span>
                 </button>
               )
@@ -346,45 +383,71 @@ export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
           </div>
         </div>
 
-        <div className="grid items-center md:grid-cols-12 md:items-start">
-          <div className="group relative aspect-[1.6] w-full overflow-hidden rounded-t-2xl ring-1 ring-white/20 sm:aspect-[1.55] md:col-start-1 md:col-end-8 md:row-start-1 md:aspect-auto md:h-[360px] md:rounded-2xl">
-            {current.imageUrl && (
-              <Photo
-                src={current.imageUrl}
-                alt={current.title || current.tab}
-                lazy
-                className="size-full object-cover transition duration-500 group-hover:scale-105"
-              />
-            )}
-            <span className="absolute bottom-4 left-4 rounded-full bg-ink px-3.5 py-1.5 text-xs font-extrabold tracking-widest text-white">
-              {numLabel} · {current.tab || current.title}
-            </span>
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          className="grid overflow-hidden rounded-3xl bg-cream text-ink shadow-2xl md:grid-cols-12"
+        >
+          <div className="group relative h-[240px] w-full overflow-hidden sm:h-[300px] md:col-span-6 md:h-[380px]">
+            <motion.div
+              animate={{ x: `-${activeIdx * 100}%` }}
+              transition={{ type: 'spring', stiffness: 240, damping: 30 }}
+              className="flex h-full w-full will-change-transform"
+            >
+              {items.map((item, idx) => (
+                <div key={idx} className="relative h-full w-full shrink-0 overflow-hidden">
+                  {item.imageUrl && (
+                    <Photo
+                      src={item.imageUrl}
+                      alt={item.title || item.tab}
+                      className="size-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+              ))}
+            </motion.div>
           </div>
 
-          <div className="relative z-10 flex min-h-[240px] w-full flex-col justify-between overflow-hidden rounded-b-2xl bg-honey p-6 text-ink shadow-xl sm:min-h-[260px] sm:p-8 md:col-start-7 md:col-end-13 md:row-start-1 md:mt-20 md:min-h-[270px] md:rounded-2xl">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-3 right-5 font-display text-6xl leading-none font-black tracking-tight text-white/55 select-none sm:top-4 sm:right-7 sm:text-8xl"
-            >
-              {numLabel}
-            </span>
-            <div>
-              <p className="relative text-xs font-extrabold uppercase tracking-wider text-cobalt">
-                {current.tab}
-              </p>
-              <h3
-                className={`${display} relative mt-2 max-w-sm pr-14 text-2xl leading-[1.02] sm:text-3xl lg:text-[2.4rem]`}
+          <div className="relative flex flex-col justify-between overflow-hidden p-6 sm:p-10 md:col-span-6">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={`content-${activeIdx}`}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                {current.title}
-              </h3>
-              <p className="relative mt-3 max-w-md text-sm leading-relaxed sm:text-base">
-                {current.description}
-              </p>
-            </div>
-            <div className="relative mt-6">
+                <span className="inline-flex items-center gap-2 rounded-full bg-honey px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-ink">
+                  {numLabel} · {current.tab || current.title}
+                </span>
+                <h3
+                  className={`${display} mt-4 text-2xl leading-[1.02] text-ink sm:text-3xl lg:text-4xl`}
+                >
+                  {current.title}
+                </h3>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-[#514d67] sm:text-base">
+                  {current.description}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
               <Link href="/story" className={blueButton}>
-                Our story <ArrowRight size={18} />
+                Our story
               </Link>
+
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {items.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === activeIdx ? 'w-7 bg-cobalt' : 'w-2 bg-ink/20 hover:bg-ink/40'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -401,124 +464,51 @@ export interface ProcessInfo {
 }
 
 export function HowItsMade({ process }: { process?: ProcessInfo }) {
-  const [activeSlide, setActiveSlide] = useState(0)
-  const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const steps = process?.steps?.filter((s) => s.title || s.description || s.src) ?? []
 
   if (!steps.length) return null
 
-  function goToSlide(next: number) {
-    if (next < 0 || next >= steps.length) return
-    setActiveSlide(next)
-  }
-
-  function handleTouchStart(e: React.TouchEvent) {
-    setTouchStartX(e.touches[0]?.clientX ?? null)
-  }
-
-  function handleTouchEnd(e: React.TouchEvent) {
-    if (touchStartX === null) return
-    const endX = e.changedTouches[0]?.clientX ?? touchStartX
-    const diff = touchStartX - endX
-    if (diff > 40) goToSlide(activeSlide + 1)
-    else if (diff < -40) goToSlide(activeSlide - 1)
-    setTouchStartX(null)
-  }
-
   return (
     <section aria-labelledby="process-title" className="relative isolate z-20 overflow-hidden bg-honey text-ink">
-      <Honeycomb className="top-0 -right-10 w-56 -translate-y-1/2 text-ink/15 sm:-right-24 sm:w-[32rem]" />
-      <div className={`${wrap} relative py-17 md:py-22`}>
+      <Honeycomb className="top-12 -right-10 w-56 text-ink/15 sm:top-16 sm:-right-24 sm:w-[32rem]" />
+      <div className={`${wrap} relative py-10 md:py-22`}>
         <div className={`${reveal} mb-8 flex flex-wrap items-end justify-between gap-5`}>
           <div>
             <p className={`${eyebrow} mb-3`}>
               {process?.eyebrow || 'Inside the jar'}
             </p>
-            <h2 id="process-title" className={sectionTitle}>
+            <h2
+              id="process-title"
+              className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
+            >
               {process?.heading || 'How it’s made.'}
             </h2>
           </div>
-          <p className="max-w-[290px] text-sm leading-relaxed font-bold">
-            {process?.subtitle || 'Whole nuts, crunchy seeds, and the golden pour that brings them together.'}
-          </p>
         </div>
 
-        {/* Mobile single-card horizontal slide carousel (no fade) */}
-        <div
-          className="relative touch-pan-y sm:hidden"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div className="overflow-hidden py-1">
-            <motion.div
-              animate={{ x: `-${activeSlide * 100}%` }}
-              transition={{ type: 'spring', stiffness: 280, damping: 32 }}
-              className="flex will-change-transform"
-            >
-              {steps.map((step, idx) => (
-                <div key={idx} className="w-full shrink-0 px-0.5">
-                  <article className="overflow-hidden rounded-2xl bg-white text-ink shadow-md">
-                    <div className="relative aspect-[1.52] overflow-hidden bg-ink">
-                      <Photo
-                        src={step.src}
-                        alt={step.alt}
-                        className="size-full object-cover"
-                      />
-                      <span className="absolute bottom-3 left-3 grid size-11 place-items-center rounded-full bg-honey font-display text-2xl font-extrabold text-ink">
-                        0{idx + 1}
-                      </span>
-                    </div>
-                    <div className="px-5 pt-4 pb-6">
-                      <h3 className={`${display} text-2xl leading-tight`}>{step.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#514d67]">{step.description}</p>
-                    </div>
-                  </article>
-                </div>
-              ))}
-            </motion.div>
-          </div>
-
-          {activeSlide > 0 && (
-            <button
-              type="button"
-              onClick={() => goToSlide(activeSlide - 1)}
-              aria-label="Previous step"
-              className="absolute top-1/2 -left-5 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-cream text-ink shadow-lg transition hover:bg-white"
-            >
-              <ArrowLeft size={19} />
-            </button>
-          )}
-
-          {activeSlide < steps.length - 1 && (
-            <button
-              type="button"
-              onClick={() => goToSlide(activeSlide + 1)}
-              aria-label="Next step"
-              className="absolute top-1/2 -right-5 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-cream text-ink shadow-lg transition hover:bg-white"
-            >
-              <ArrowRight size={19} />
-            </button>
-          )}
-        </div>
-
-        {/* Desktop & tablet 3-column grid */}
-        <div className="hidden gap-4 sm:grid sm:grid-cols-3">
+        {/* 1-column vertical grid on mobile, 3-column grid on tablet & desktop */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {steps.map((p, i) => (
-            <article className={`${stagger} group overflow-hidden rounded-2xl bg-white text-ink`} key={i}>
-              <div className="relative aspect-[1.52] overflow-hidden bg-ink">
-                <Photo
-                  src={p.src}
-                  alt={p.alt}
-                  lazy
-                  className="size-full object-cover transition duration-700 group-hover:scale-105"
-                />
-                <span className="absolute bottom-3 left-3 grid size-11 place-items-center rounded-full bg-honey font-display text-2xl font-extrabold text-ink">
-                  0{i + 1}
-                </span>
-              </div>
-              <div className="px-5 pt-4 pb-5">
-                <h3 className={`${display} text-2xl leading-tight`}>{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#514d67]">{p.description}</p>
+            <article
+              className={`${stagger} group relative aspect-[1.02] overflow-hidden rounded-2xl bg-ink text-white shadow-md`}
+              key={i}
+            >
+              <Photo
+                src={p.src}
+                alt={p.alt}
+                lazy
+                className="size-full object-cover transition duration-700 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent transition duration-500 group-hover:from-black/90 group-hover:via-black/55"
+              />
+              <span className="absolute top-4 left-4 grid size-10 place-items-center rounded-full bg-honey font-display text-xl font-extrabold text-ink shadow-sm">
+                0{i + 1}
+              </span>
+              <div className="absolute inset-x-0 bottom-0 p-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-12">
+                <h3 className={`${display} text-2xl leading-tight text-white`}>{p.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/85">{p.description}</p>
               </div>
             </article>
           ))}
@@ -626,13 +616,14 @@ function VideoCard({
       onMouseEnter={isActive ? handleMouseEnter : undefined}
       onMouseLeave={isActive ? handleMouseLeave : undefined}
       onClick={isActive && !embed ? togglePlay : undefined}
-      className="group relative overflow-hidden rounded-3xl border border-ink/15 bg-ink text-white shadow-xl select-none"
+      className="group relative overflow-hidden rounded-3xl bg-ink text-white shadow-xl select-none"
     >
       <div className="relative aspect-[9/16] w-full bg-ink">
         {embed ? (
           <iframe
             src={embed}
             title={video.title}
+            loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="size-full border-0"
@@ -646,7 +637,7 @@ function VideoCard({
               muted={muted}
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               className="size-full cursor-pointer object-cover"
             />
 
@@ -703,30 +694,26 @@ export function ServingIdeas({
   videos?: ServingVideoDTO[]
   servingInfo?: ServingInfo
 }) {
-  const [activeVideo, setActiveVideo] = useState(0)
-  const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const shownVideos = videos.slice(0, 4)
-
-  function goToVideo(next: number) {
-    if (next < 0 || next >= shownVideos.length) return
-    setActiveVideo(next)
-  }
 
   return (
     <section aria-labelledby="serving-title" className="relative isolate overflow-hidden bg-white text-ink">
-      <div className={`${wrap} ${reveal} relative py-16 md:py-22`}>
-        <div className="mb-10 flex flex-col items-center text-center">
-          <p className={`${eyebrow} mb-3 justify-center text-cobalt`}>
-            {servingInfo?.eyebrow || 'Serving ideas'}
+      <div className={`${wrap} ${reveal} relative py-8 md:py-14`}>
+        <div className="mb-6 flex flex-col items-center text-center md:mb-8">
+          <p className={`${eyebrow} mb-2 justify-center text-cobalt`}>
+            <SparkSvg size={16} /> {servingInfo?.eyebrow || 'Serving ideas'}
           </p>
-          <h2 id="serving-title" className={sectionTitle}>
+          <h2
+            id="serving-title"
+            className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
+          >
             {servingInfo?.heading || (
               <>
                 Beyond the <span className="text-cobalt">jar.</span>
               </>
             )}
           </h2>
-          <p className="mt-4 max-w-md text-sm font-bold text-[#514d67] sm:text-base">
+          <p className="mt-2.5 max-w-sm text-xs font-bold text-[#514d67] sm:text-sm">
             {servingInfo?.subtitle ||
               'Watch how our community spoons, drizzles, and crunches NUTB every day.'}
           </p>
@@ -737,85 +724,16 @@ export function ServingIdeas({
             No serving videos added yet. Upload up to 4 videos in Admin → Serving Videos.
           </div>
         ) : (
-          <>
-            {/* Mobile 3D Coverflow Swipe Carousel */}
-            <div
-              className="relative overflow-hidden py-4 touch-pan-y sm:hidden"
-              style={{ perspective: '1100px' }}
-              onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
-              onTouchEnd={(e) => {
-                if (touchStartX === null) return
-                const endX = e.changedTouches[0]?.clientX ?? touchStartX
-                const diff = touchStartX - endX
-                if (diff > 35) goToVideo(activeVideo + 1)
-                else if (diff < -35) goToVideo(activeVideo - 1)
-                setTouchStartX(null)
-              }}
-            >
-              <div className="relative mx-auto flex h-[430px] w-full items-center justify-center">
-                {shownVideos.map((v, idx) => {
-                  const offset = idx - activeVideo
-                  const absOffset = Math.abs(offset)
-                  const isCenter = offset === 0
-
-                  return (
-                    <motion.div
-                      key={v.id}
-                      onClick={() => {
-                        if (!isCenter) goToVideo(idx)
-                      }}
-                      animate={{
-                        x: `${offset * 56}%`,
-                        scale: isCenter ? 1 : absOffset === 1 ? 0.84 : 0.7,
-                        rotateY: offset === 0 ? 0 : offset > 0 ? -12 : 12,
-                        zIndex: 30 - absOffset * 5,
-                        opacity: absOffset > 2 ? 0 : 1,
-                      }}
-                      transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                      className="absolute w-[66%] max-w-[260px] will-change-transform"
-                      style={{ transformStyle: 'preserve-3d' }}
-                    >
-                      <VideoCard video={v} isActive={isCenter} />
-                    </motion.div>
-                  )
-                })}
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center sm:gap-5">
+            {shownVideos.map((v) => (
+              <div
+                key={v.id}
+                className="w-full sm:w-[calc(50%-0.75rem)] sm:max-w-[230px] lg:w-[calc(25%-1rem)]"
+              >
+                <VideoCard video={v} />
               </div>
-
-              {activeVideo > 0 && (
-                <button
-                  type="button"
-                  onClick={() => goToVideo(activeVideo - 1)}
-                  aria-label="Previous video"
-                  className="absolute top-1/2 left-1 z-40 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-cream/95 text-ink shadow-lg backdrop-blur-sm transition hover:bg-white"
-                >
-                  <ArrowLeft size={18} />
-                </button>
-              )}
-
-              {activeVideo < shownVideos.length - 1 && (
-                <button
-                  type="button"
-                  onClick={() => goToVideo(activeVideo + 1)}
-                  aria-label="Next video"
-                  className="absolute top-1/2 right-1 z-40 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-cream/95 text-ink shadow-lg backdrop-blur-sm transition hover:bg-white"
-                >
-                  <ArrowRight size={18} />
-                </button>
-              )}
-            </div>
-
-            {/* Desktop centered grid (centers 1, 2, 3, or fills 4) */}
-            <div className="hidden sm:flex sm:flex-wrap sm:justify-center sm:gap-5">
-              {shownVideos.map((v) => (
-                <div
-                  key={v.id}
-                  className="w-[calc(50%-0.75rem)] max-w-[280px] lg:w-[calc(25%-1rem)]"
-                >
-                  <VideoCard video={v} />
-                </div>
-              ))}
-            </div>
-          </>
+            ))}
+          </div>
         )}
       </div>
     </section>
@@ -824,22 +742,22 @@ export function ServingIdeas({
 
 function TestimonialCard({ item }: { item: TestimonialDTO }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-2xl border border-ink/12 bg-white p-6 text-ink shadow-sm">
+    <article className="flex h-full flex-col justify-between rounded-2xl border border-ink/12 bg-white p-4 text-ink shadow-sm sm:p-5">
       <div>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex gap-0.5 text-honey">
             {Array.from({ length: item.rating }).map((_, idx) => (
-              <Star key={idx} size={16} className="fill-honey text-honey" />
+              <Star key={idx} size={13} className="fill-honey text-honey" />
             ))}
           </div>
-          <Quote size={20} className="text-cobalt/25" />
+          <Quote size={16} className="text-cobalt/25" />
         </div>
-        <p className="text-sm leading-relaxed text-ink">“{item.quote}”</p>
+        <p className="text-xs leading-relaxed text-ink sm:text-sm">“{item.quote}”</p>
       </div>
-      <div className="mt-5 border-t border-ink/10 pt-3">
-        <p className="text-sm font-extrabold">{item.author_name}</p>
+      <div className="mt-3.5 border-t border-ink/10 pt-2.5">
+        <p className="text-xs font-extrabold sm:text-sm">{item.author_name}</p>
         {item.author_location && (
-          <p className="text-xs text-[#514d67]">{item.author_location}</p>
+          <p className="text-[11px] text-[#514d67]">{item.author_location}</p>
         )}
       </div>
     </article>
@@ -848,7 +766,7 @@ function TestimonialCard({ item }: { item: TestimonialDTO }) {
 
 export function TestimonialsSection({
   testimonials,
-  title = 'Loved across Kerala.',
+  title = 'What our customers say.',
   eyebrowText = 'Customer love',
   dark = false,
   hasTopDrip = false,
@@ -859,88 +777,41 @@ export function TestimonialsSection({
   dark?: boolean
   hasTopDrip?: boolean
 }) {
-  const [activeIdx, setActiveIdx] = useState(0)
-  const [touchStartX, setTouchStartX] = useState<number | null>(null)
-
   if (!testimonials.length) return null
-
-  function goTo(next: number) {
-    if (next < 0 || next >= testimonials.length) return
-    setActiveIdx(next)
-  }
 
   return (
     <section
       aria-labelledby="testimonials-title"
-      className={dark ? 'bg-[#0824a2] text-white' : 'bg-white text-ink'}
+      className={`overflow-hidden ${dark ? 'bg-[#0824a2] text-white' : 'bg-white text-ink'}`}
     >
       <div
-        className={`${wrap} ${reveal} ${hasTopDrip ? 'pt-28 pb-16 sm:pt-36 md:pt-48 md:pb-22' : 'py-16 md:py-22'
-          }`}
+        className={`${wrap} ${reveal} ${
+          hasTopDrip ? 'pt-24 pb-6 sm:pt-36 md:pt-48 md:pb-10' : 'pt-10 pb-6 md:pt-18 md:pb-10'
+        }`}
       >
-        <div className="mb-8">
-          <p className={`${eyebrow} mb-3 ${dark ? 'text-honey' : 'text-cobalt'}`}>
+        <div className="flex flex-col items-center text-center">
+          <p className={`${eyebrow} mb-2 justify-center ${dark ? 'text-honey' : 'text-cobalt'}`}>
             {eyebrowText}
           </p>
-          <h2 id="testimonials-title" className={sectionTitle}>
+          <h2
+            id="testimonials-title"
+            className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
+          >
             {title}
           </h2>
         </div>
+      </div>
 
-        {/* Mobile horizontal swipe carousel */}
-        <div
-          className="relative touch-pan-y sm:hidden"
-          onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
-          onTouchEnd={(e) => {
-            if (touchStartX === null) return
-            const endX = e.changedTouches[0]?.clientX ?? touchStartX
-            const diff = touchStartX - endX
-            if (diff > 40) goTo(activeIdx + 1)
-            else if (diff < -40) goTo(activeIdx - 1)
-            setTouchStartX(null)
-          }}
-        >
-          <div className="overflow-hidden py-1">
-            <motion.div
-              animate={{ x: `-${activeIdx * 100}%` }}
-              transition={{ type: 'spring', stiffness: 280, damping: 32 }}
-              className="flex will-change-transform"
-            >
+      <div className={`w-full overflow-hidden ${hasTopDrip ? 'pb-16 md:pb-22' : 'pb-14 md:pb-18'}`}>
+        <div className="flex w-max animate-[ticker_30s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {[0, 1].map((set) => (
+            <div key={set} className="flex shrink-0 items-stretch gap-4 pr-4">
               {testimonials.map((t) => (
-                <div key={t.id} className="w-full shrink-0 px-0.5">
+                <div key={`${set}-${t.id}`} className="w-[240px] shrink-0 sm:w-[290px] lg:w-[320px]">
                   <TestimonialCard item={t} />
                 </div>
               ))}
-            </motion.div>
-          </div>
-
-          {activeIdx > 0 && (
-            <button
-              type="button"
-              onClick={() => goTo(activeIdx - 1)}
-              aria-label="Previous testimonial"
-              className="absolute top-1/2 -left-5 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-cream text-ink shadow-lg transition hover:bg-white"
-            >
-              <ArrowLeft size={19} />
-            </button>
-          )}
-
-          {activeIdx < testimonials.length - 1 && (
-            <button
-              type="button"
-              onClick={() => goTo(activeIdx + 1)}
-              aria-label="Next testimonial"
-              className="absolute top-1/2 -right-5 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-ink/15 bg-cream text-ink shadow-lg transition hover:bg-white"
-            >
-              <ArrowRight size={19} />
-            </button>
-          )}
-        </div>
-
-        {/* Desktop 3-column grid */}
-        <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t) => (
-            <TestimonialCard key={t.id} item={t} />
+            </div>
           ))}
         </div>
       </div>
@@ -975,12 +846,15 @@ export function GiftSection({
       >
         <div className="md:col-start-2 md:row-start-1 md:self-end">
           <p className={`${eyebrow} mb-3`}>
-            <Box size={18} /> {giftInfo?.eyebrow || ''}
+            {giftInfo?.eyebrow || ''}
           </p>
-          <h2 id="gift-title" className={sectionTitle}>
+          <h2
+            id="gift-title"
+            className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
+          >
             {giftInfo?.heading || ''}
           </h2>
-          <p className="mt-4 max-w-sm leading-relaxed">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed sm:mt-4 sm:text-base">
             {giftInfo?.description || ''}
           </p>
         </div>
@@ -996,15 +870,15 @@ export function GiftSection({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2.5 md:col-start-2 md:row-start-2 md:self-start">
+        <div className="flex flex-wrap justify-center gap-2.5 md:col-start-2 md:row-start-2 md:justify-start md:self-start">
           {giftSlug && (
             <Link href={`/product/${giftSlug}`} className={blueButton}>
-              Explore the gift box <ArrowRight size={18} />
+              Explore the gift box
             </Link>
           )}
           {giftProduct && giftPrice !== undefined && (
             <button
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink px-5 text-sm font-extrabold transition hover:bg-ink hover:text-white"
+              className="hidden min-h-12 items-center gap-2 rounded-full border border-ink px-5 text-sm font-extrabold transition hover:bg-ink hover:text-white sm:inline-flex"
               type="button"
               onClick={() =>
                 addItem({
@@ -1030,26 +904,56 @@ export function GiftSection({
   )
 }
 
-export function FaqList({ compact = false }: { compact?: boolean }) {
+export function FaqList({ compact = false, dark = false }: { compact?: boolean; dark?: boolean }) {
+  const [openIdx, setOpenIdx] = useState<number | null>(0)
+  const items = compact ? nutbFaqs.slice(0, 3) : nutbFaqs
+
   return (
     <div className="space-y-3">
-      {(compact ? nutbFaqs.slice(0, 3) : nutbFaqs).map(([question, answer]) => (
-        <details
-          key={question}
-          className={`group rounded-xl border px-5 ${compact ? 'border-ink/15 bg-white text-ink' : 'border-white/25 bg-white/8 text-white'
+      {items.map(([question, answer], idx) => {
+        const isOpen = openIdx === idx
+        const isDark = dark || !compact
+        return (
+          <div
+            key={question}
+            className={`rounded-xl px-5 transition-colors ${
+              isDark ? 'bg-white/10 text-white' : 'bg-white text-ink'
             }`}
-        >
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-extrabold [&::-webkit-details-marker]:hidden">
-            {question}
-            <span className={`shrink-0 transition group-open:rotate-45 ${compact ? 'text-cobalt' : 'text-honey'}`}>
-              <Plus size={19} />
-            </span>
-          </summary>
-          <p className={`pb-5 leading-relaxed ${compact ? 'text-[#514d67]' : 'text-[#eef1ff]'}`}>
-            {answer}
-          </p>
-        </details>
-      ))}
+          >
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => setOpenIdx(isOpen ? null : idx)}
+              className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 text-left font-extrabold"
+            >
+              <span>{question}</span>
+              <span
+                className={`shrink-0 transition-transform duration-300 ${
+                  isOpen ? 'rotate-45' : ''
+                } ${isDark ? 'text-honey' : 'text-cobalt'}`}
+              >
+                <Plus size={19} />
+              </span>
+            </button>
+
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <p className={`pb-5 text-sm leading-relaxed ${isDark ? 'text-[#eef1ff]' : 'text-[#514d67]'}`}>
+                    {answer}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -1063,21 +967,30 @@ export function QuickFaq({
 }) {
   return (
     <section aria-labelledby="quick-faq-title" className="bg-cream text-ink">
-      <div
-        className={`${wrap} ${reveal} grid gap-7 pt-12 pb-8 sm:pt-40 md:grid-cols-[.85fr_1.15fr] md:items-start md:gap-12 md:pt-12`}
-      >
-        <div>
-          <p className={`${eyebrow} mb-3 text-cobalt`}>
-         {eyebrowText || 'The sweet details'}
+      <div className={`${wrap} ${reveal} pt-12 pb-12 sm:pt-40 md:pt-14 md:pb-16`}>
+        <div className="mb-7">
+          <p className={`${eyebrow} mb-2 text-cobalt`}>
+            {eyebrowText || 'The sweet details'}
           </p>
-          <h2 id="quick-faq-title" className={sectionTitle}>
+          <h2
+            id="quick-faq-title"
+            className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
+          >
             {headingText || 'Good to know.'}
           </h2>
-          <Link href="/faq" className={`${outlineButton} mt-6`}>
-            View all FAQs <ArrowRight size={18} />
-          </Link>
         </div>
-        <FaqList compact />
+
+        <div className="grid gap-7 md:grid-cols-[.85fr_1.15fr] md:items-start md:gap-12">
+          <div className="overflow-hidden rounded-2xl shadow-md">
+            <Photo
+              src="/images/golden-honey.webp"
+              alt="NUTB honey-infused nuts and seeds"
+              lazy
+              className="aspect-[1.6] w-full object-cover"
+            />
+          </div>
+          <FaqList compact />
+        </div>
       </div>
     </section>
   )

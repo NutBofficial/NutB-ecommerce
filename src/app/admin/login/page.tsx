@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import { blueButton, display, Photo } from '@/components/common/FigmaArtwork'
 
 export default function AdminLoginPage() {
@@ -80,7 +80,7 @@ export default function AdminLoginPage() {
           </label>
 
           <button disabled={loading} type="submit" className={`${blueButton} w-full`}>
-            {loading ? 'Signing in...' : 'Sign in to Dashboard'} <ArrowRight size={18} />
+            {loading ? 'Signing in...' : 'Sign in to Dashboard'}
           </button>
         </form>
 

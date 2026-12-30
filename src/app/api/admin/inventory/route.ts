@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
-import { listInventoryItems, updateInventoryStock } from '@/repositories/inventory.repository'
+import { requireAdminApi } from '@/lib/auth'
+import { listInventoryItems, updateInventoryStock } from '@/lib/db/catalog-repo'
 
 export async function GET() {
   const guard = await requireAdminApi('inventory.manage')

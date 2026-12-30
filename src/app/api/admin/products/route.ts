@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import { requireAdminApi } from '@/lib/auth'
 import { adminProductSchema } from '@/lib/validation/schemas'
 import {
   createProductWithInventory,
   listAllProductsForAdmin,
-} from '@/repositories/product.repository'
-import { writeAuditLog } from '@/repositories/admin.repository'
+} from '@/lib/db/catalog-repo'
+import { writeAuditLog } from '@/lib/db/user-repo'
 import { invalidateStoreCache } from '@/lib/cache/store-cache'
 
 export async function GET() {

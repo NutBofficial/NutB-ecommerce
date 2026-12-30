@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { registerSchema } from '@/lib/validation/schemas'
-import { hashPassword } from '@/lib/auth/password'
-import { setCustomerSessionCookie } from '@/lib/auth/session'
-import { createUser, findUserByEmail, findUserById } from '@/repositories/user.repository'
+import { hashPassword } from '@/lib/auth'
+import { setCustomerSessionCookie } from '@/lib/auth'
+import { createUser, findUserByEmail, findUserById } from '@/lib/db/user-repo'
 
 export async function POST(req: NextRequest) {
   try {

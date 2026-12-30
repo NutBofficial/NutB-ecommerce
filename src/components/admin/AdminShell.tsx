@@ -108,10 +108,16 @@ export function AdminShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-ink text-white">
-      <div className="flex items-center justify-between border-b border-white/15 px-5 py-4">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/15 px-5">
         <Link href="/admin/dashboard" className="flex items-center gap-2.5">
           <span className="inline-flex items-center">
-            <Photo src="/images/logo/NUTB-logo1.png" alt="NUTB" className="w-70 object-contain sm:w-[140px]" />
+            <Photo
+              src="/images/logo/NUTB-logo1.png"
+              alt="NUTB"
+              lazy={false}
+              sizes="120px"
+              className="h-10 w-auto object-contain"
+            />
           </span>
           <span className="text-xs font-extrabold uppercase tracking-wider text-honey">Admin</span>
         </Link>
@@ -186,12 +192,12 @@ export function AdminShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="w-64">{sidebarContent}</div>
-          <div className="flex-1 bg-black/50" onClick={() => setMobileOpen(false)} />
+          <div className="flex-1 cursor-pointer bg-black/50" onClick={() => setMobileOpen(false)} />
         </div>
       )}
 
       <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-ink/12 bg-white px-5 py-3.5">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-ink/12 bg-white px-5">
           <div className="flex items-center gap-3">
             <button
               type="button"

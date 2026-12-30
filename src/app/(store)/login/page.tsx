@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
-import { ArrowRight } from 'lucide-react'
 import {
   blueButton,
   display,
@@ -90,7 +89,7 @@ export default function CustomerLoginPage() {
         </div>
 
         <button disabled={loading} className={`${blueButton} w-full`} type="submit">
-          {loading ? 'Signing in...' : 'Sign in'} <ArrowRight size={18} />
+          {loading ? 'Signing in...' : 'Sign in'}
         </button>
 
         <p className="pt-2 text-center text-sm text-[#514d67]">

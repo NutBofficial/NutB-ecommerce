@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCustomerSession } from '@/lib/auth/session'
-import { queryOne } from '@/lib/db/query'
+import { getCustomerSession } from '@/lib/auth'
+import { queryOne } from '@/lib/db/pool'
 import {
   createProductReview,
   listApprovedReviewsForProduct,
-} from '@/repositories/settings.repository'
+} from '@/lib/db/cms-repo'
 import type { RowDataPacket } from 'mysql2/promise'
 
 export async function GET(req: NextRequest) {

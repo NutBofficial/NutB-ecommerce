@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { clearCustomerSessionCookie } from '@/lib/auth/session'
+import { clearCustomerSessionCookie } from '@/lib/auth'
 
 export async function POST() {
   await clearCustomerSessionCookie()

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import { requireAdminApi } from '@/lib/auth'
 import {
   addOrderShipment,
   findOrderByReference,
   updateOrderStatusByAdmin,
   type OrderRow,
-} from '@/repositories/order.repository'
-import { sendTransactionalEmail } from '@/lib/brevo/client'
-import { writeAuditLog } from '@/repositories/admin.repository'
+} from '@/lib/db/order-repo'
+import { sendTransactionalEmail } from '@/lib/brevo'
+import { writeAuditLog } from '@/lib/db/user-repo'
 
 export async function GET(
   _req: NextRequest,

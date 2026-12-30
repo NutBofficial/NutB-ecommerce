@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { eyebrow, goldButton, sectionTitle, wrap } from '@/lib/ui/styles'
 import { SparkSvg } from '@/components/common/FigmaArtwork'
 import { FaqList } from '@/components/home/HomeSections'
@@ -26,7 +25,7 @@ export default function FaqPage() {
             Everything you need to know about our honey-infused nuts, storage, and ordering.
           </p>
           <Link href="/shop" className={`${goldButton} mt-6`}>
-            Shop the crunch <ArrowRight size={18} />
+            Shop the crunch
           </Link>
         </div>
         <div>

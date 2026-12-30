@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { blueButton, display, eyebrow, SparkSvg, wrap } from '@/components/common/FigmaArtwork'
 
 export default function ForgotPasswordPage() {
@@ -49,7 +48,7 @@ export default function ForgotPasswordPage() {
           />
         </label>
         <button disabled={loading} className={`${blueButton} w-full`} type="submit">
-          {loading ? 'Sending...' : 'Send reset link'} <ArrowRight size={18} />
+          {loading ? 'Sending...' : 'Send reset link'}
         </button>
       </form>
     </section>
