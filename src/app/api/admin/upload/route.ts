@@ -10,8 +10,8 @@ import {
 
 const ALLOWED_IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp'])
 const ALLOWED_VIDEO_EXTS = new Set(['.mp4', '.webm'])
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024
-const MAX_VIDEO_BYTES = 5 * 1024 * 1024
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024
 
 export async function GET(req: NextRequest) {
   const guard = await requireAdminApi('content.manage')

@@ -138,25 +138,20 @@ export function BeeMark({ className = '' }: { className?: string }) {
 }
 
 export function ProductArt({
-  slug,
   name,
-  tag,
   color,
   imageUrl,
   lazy = true,
   sizes = '(max-width: 640px) 45vw, 320px',
 }: {
-  slug: string
+  slug?: string
   name: string
-  tag: string | null
+  tag?: string | null
   color: string
   imageUrl: string
   lazy?: boolean
   sizes?: string
 }) {
-  const isDuo = slug.includes('duo')
-  const isGift = slug.includes('gift') || imageUrl.includes('packaging')
-
   return (
     <div
       className="relative grid aspect-[1.15] place-items-center overflow-hidden sm:aspect-[1.32] sm:rounded-[1.15rem]"
@@ -168,34 +163,13 @@ export function ProductArt({
       >
         <div className="h-[83%] w-[83%] rounded-full border border-dashed border-ink/15" />
       </div>
-      {isGift ? (
-        <Photo
-          src={imageUrl}
-          alt={name}
-          lazy={lazy}
-          sizes={sizes}
-          className="absolute h-[82%] w-[88%] rounded-xl object-cover shadow-lg transition duration-500 group-hover:scale-105 sm:h-[76%] sm:w-[82%]"
-        />
-      ) : (
-        <div className="relative flex h-full w-full items-center justify-center transition duration-500 group-hover:scale-110">
-          <Photo
-            src={imageUrl}
-            alt={name}
-            lazy={lazy}
-            sizes={sizes}
-            className={`relative z-10 h-[82%] w-auto object-contain drop-shadow-[7px_12px_7px_#24152f45] sm:h-[72%] ${
-              isDuo ? '-translate-x-[25%] -rotate-8' : 'rotate-8'
-            }`}
-          />
-          {isDuo && (
-            <Photo
-              src={imageUrl}
-              alt=""
-              className="absolute left-[48%] h-[78%] w-auto rotate-12 object-contain drop-shadow-[7px_12px_7px_#24152f45] sm:h-[68%]"
-            />
-          )}
-        </div>
-      )}
+      <Photo
+        src={imageUrl}
+        alt={name}
+        lazy={lazy}
+        sizes={sizes}
+        className="relative z-10 h-[82%] w-[88%] rounded-xl object-cover shadow-lg transition duration-500 group-hover:scale-105 sm:h-[76%] sm:w-[82%]"
+      />
     </div>
   )
 }

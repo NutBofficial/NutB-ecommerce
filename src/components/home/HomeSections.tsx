@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Droplet,
+  Languages,
   Maximize2,
   Play,
   Plus,
@@ -12,6 +13,7 @@ import {
   Star,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react'
 import {
   BeeMark,
@@ -208,82 +210,244 @@ export interface FounderInfo {
   name?: string
   role?: string
   bio?: string
+  bioMl?: string
   imageUrl?: string
 }
 
 export function HoneyStory({
   standalone = false,
   founder,
+  variant = 'blue',
 }: {
   standalone?: boolean
   founder?: FounderInfo
+  variant?: 'blue' | 'cream'
 }) {
+  const [storyOpen, setStoryOpen] = useState(false)
+  const [storyLang, setStoryLang] = useState<'en' | 'ml'>('en')
   const Heading = standalone ? 'h1' : 'h2'
   const founderEyebrow = founder?.eyebrow || ''
   const founderHeading = founder?.heading || ''
   const founderName = founder?.name || ''
   const founderRole = founder?.role || ''
   const founderBio = founder?.bio || ''
+  const founderBioMl = founder?.bioMl || ''
   const founderImage = founder?.imageUrl || ''
 
   if (!founderHeading && !founderName && !founderBio) return null
 
-  return (
-    <section
-      aria-labelledby="honey-story-title"
-      className="relative isolate overflow-hidden bg-[#061c8a] text-white"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_22%_35%,#1c52ff_0%,transparent_55%),radial-gradient(circle_at_85%_80%,#04125a_0%,transparent_60%)]"
-      />
-      <Honeycomb className="top-8 -right-12 w-56 text-white/10 sm:-right-20 sm:w-[34rem]" />
+  const isCream = variant === 'cream'
+  const activeBio = storyLang === 'ml' && founderBioMl ? founderBioMl : founderBio
+  const hasLongBio = activeBio.length > 180 || Boolean(founderBioMl)
 
-      <div className={`${wrap} ${reveal} relative py-12 md:py-28`}>
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left: Layered portrait frame */}
-          <div className="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none">
-            <div
-              aria-hidden="true"
-              className="absolute -inset-2.5 -rotate-3 rounded-[2rem] bg-gradient-to-br from-honey via-[#ffcf2d] to-[#d98702] opacity-95 shadow-xl"
-            />
-            <div className="group relative aspect-[4/4.5] overflow-hidden rounded-[1.75rem] bg-ink shadow-2xl ring-1 ring-white/25">
-              {founderImage && (
-                <Photo
-                  src={founderImage}
-                  alt={founderName}
-                  lazy
-                  className="size-full object-cover transition duration-700 group-hover:scale-105"
-                />
-              )}
+  return (
+    <>
+      <section
+        aria-labelledby="honey-story-title"
+        className={`relative isolate overflow-hidden ${
+          isCream ? 'bg-cream text-ink' : 'bg-[#061c8a] text-white'
+        }`}
+      >
+        {!isCream && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_22%_35%,#1c52ff_0%,transparent_55%),radial-gradient(circle_at_85%_80%,#04125a_0%,transparent_60%)]"
+          />
+        )}
+        <Honeycomb
+          className={`top-8 -right-12 w-56 sm:-right-20 sm:w-[34rem] ${
+            isCream ? 'text-ink/8' : 'text-white/10'
+          }`}
+        />
+
+        <div className={`${wrap} ${reveal} relative py-12 md:py-24`}>
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Left: Layered portrait frame */}
+            <div className="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none">
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent"
+                className="absolute -inset-2.5 -rotate-3 rounded-[2rem] bg-gradient-to-br from-honey via-[#ffcf2d] to-[#d98702] opacity-95 shadow-xl"
               />
+              <div className="group relative aspect-[4/4.5] overflow-hidden rounded-[1.75rem] bg-ink shadow-2xl ring-1 ring-white/25">
+                {founderImage && (
+                  <Photo
+                    src={founderImage}
+                    alt={founderName}
+                    lazy
+                    className="size-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                )}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent"
+                />
+              </div>
+            </div>
+
+            {/* Right: Editorial story & quote card */}
+            <div className="relative lg:col-span-7">
+              <BeeMark
+                className={`pointer-events-none absolute -top-6 right-0 hidden w-24 rotate-12 lg:block ${
+                  isCream ? 'text-ink/10' : 'text-white/10'
+                }`}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {founderEyebrow && (
+                  <p className={`${eyebrow} ${isCream ? 'text-cobalt' : 'text-honey'}`}>
+                    {founderEyebrow}
+                  </p>
+                )}
+                {founderBioMl && (
+                  <div
+                    className={`inline-flex rounded-full p-0.5 text-xs font-extrabold ${
+                      isCream ? 'bg-ink/8 text-ink' : 'bg-white/15 text-white'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setStoryLang('en')}
+                      className={`rounded-full px-3 py-1 transition ${
+                        storyLang === 'en'
+                          ? isCream
+                            ? 'bg-cobalt text-white'
+                            : 'bg-honey text-ink'
+                          : 'opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStoryLang('ml')}
+                      className={`rounded-full px-3 py-1 transition ${
+                        storyLang === 'ml'
+                          ? isCream
+                            ? 'bg-cobalt text-white'
+                            : 'bg-honey text-ink'
+                          : 'opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      മലയാളം
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <Heading
+                id="honey-story-title"
+                className={`${display} mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[.95] tracking-[-.04em] ${
+                  isCream ? 'text-ink' : 'text-white'
+                }`}
+              >
+                {founderHeading}
+              </Heading>
+
+              <div
+                className={`relative mt-6 rounded-2xl p-5 shadow-xl ring-1 backdrop-blur-xl sm:p-6 ${
+                  isCream
+                    ? 'bg-[#0a238f]/85 text-white ring-white/20'
+                    : 'bg-white/8 text-white ring-white/15'
+                }`}
+              >
+                <Quote size={24} className="mb-2 text-honey/75" />
+                <p className="line-clamp-4 text-sm leading-relaxed text-[#eef1ff] sm:text-base">
+                  {activeBio}
+                </p>
+                {hasLongBio && (
+                  <button
+                    type="button"
+                    onClick={() => setStoryOpen(true)}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-honey underline-offset-4 hover:underline"
+                  >
+                    Read more →
+                  </button>
+                )}
+
+                <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4">
+                  <span aria-hidden="true" className="h-7 w-1 rounded-full bg-honey" />
+                  <div>
+                    <p className="text-sm font-extrabold uppercase tracking-wider text-honey">
+                      {founderName}
+                    </p>
+                    {founderRole && (
+                      <p className="text-xs font-medium text-white/75">{founderRole}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 flex justify-center lg:justify-start">
+                <Link
+                  href={standalone ? '/shop' : '/story'}
+                  className={isCream ? blueButton : goldButton}
+                >
+                  {standalone ? 'Find your jar' : 'Our story'}
+                </Link>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Right: Editorial story & glassmorphic quote card */}
-          <div className="relative lg:col-span-7">
-            <BeeMark className="pointer-events-none absolute -top-6 right-0 hidden w-24 rotate-12 text-white/10 lg:block" />
-            {founderEyebrow && (
-              <p className={`${eyebrow} text-honey`}>
-                {founderEyebrow}
-              </p>
-            )}
-            <Heading
-              id="honey-story-title"
-              className={`${display} mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[.95] tracking-[-.04em] text-white`}
+      <AnimatePresence>
+        {storyOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            onClick={() => setStoryOpen(false)}
+            className="fixed inset-0 z-50 grid place-items-center bg-[#04125a]/70 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 14 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#0a238f]/85 p-6 text-white shadow-2xl ring-1 ring-white/20 backdrop-blur-xl sm:p-8"
             >
-              {founderHeading}
-            </Heading>
+              <div className="flex items-center justify-between gap-3">
+                <Quote size={28} className="text-honey" />
+                <div className="flex items-center gap-2.5">
+                  {founderBioMl && (
+                    <div className="inline-flex items-center gap-1 rounded-full bg-white/15 p-0.5 text-xs font-extrabold text-white">
+                      <button
+                        type="button"
+                        onClick={() => setStoryLang('en')}
+                        className={`rounded-full px-3 py-1 transition ${
+                          storyLang === 'en' ? 'bg-honey text-ink' : 'opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        English
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStoryLang('ml')}
+                        className={`rounded-full px-3 py-1 transition ${
+                          storyLang === 'ml' ? 'bg-honey text-ink' : 'opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        മലയാളം
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setStoryOpen(false)}
+                    aria-label="Close founder story"
+                    className="grid size-9 place-items-center rounded-full bg-white/15 text-white transition hover:bg-honey hover:text-ink"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
 
-            <div className="relative mt-6 rounded-2xl bg-white/8 p-5 shadow-xl ring-1 ring-white/15 backdrop-blur-md sm:p-6">
-              <Quote size={24} className="mb-2 text-honey/75" />
-              <p className="text-sm leading-relaxed text-[#eef1ff] sm:text-base">
-                {founderBio}
+              <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-[#eef1ff] sm:text-base">
+                {activeBio}
               </p>
-              <div className="mt-5 flex items-center gap-3 border-t border-white/12 pt-4">
+
+              <div className="mt-6 flex items-center gap-3 border-t border-white/15 pt-4">
                 <span aria-hidden="true" className="h-7 w-1 rounded-full bg-honey" />
                 <div>
                   <p className="text-sm font-extrabold uppercase tracking-wider text-honey">
@@ -294,17 +458,11 @@ export function HoneyStory({
                   )}
                 </div>
               </div>
-            </div>
-
-            <div className="mt-7 flex justify-center lg:justify-start">
-              <Link href={standalone ? '/shop' : '/story'} className={goldButton}>
-                {standalone ? 'Find your jar' : 'Our story'}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
 
@@ -315,19 +473,32 @@ export interface ShowcaseInfo {
 }
 
 export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
+  const sectionRef = useRef<HTMLElement>(null)
   const [activeIdx, setActiveIdx] = useState(0)
+  const [inView, setInView] = useState(false)
   const [paused, setPaused] = useState(false)
   const items =
     showcase?.items?.filter((item) => item.tab || item.title || item.description || item.imageUrl) ??
     []
 
   useEffect(() => {
-    if (items.length <= 1 || paused) return
+    const el = sectionRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.3 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (items.length <= 1 || !inView || paused) return
     const timer = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % items.length)
-    }, 4500)
+    }, 4000)
     return () => clearInterval(timer)
-  }, [items.length, paused])
+  }, [items.length, inView, paused])
 
   if (!items.length) return null
 
@@ -336,6 +507,11 @@ export function HomeShowcaseBlue({ showcase }: { showcase?: ShowcaseInfo }) {
 
   return (
     <section
+      ref={sectionRef}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
       aria-labelledby="home-showcase-title"
       className="relative isolate overflow-hidden bg-[#0824a2] text-white"
     >
@@ -524,6 +700,16 @@ function getEmbedUrl(url: string): string | null {
   return null
 }
 
+function getVideoPosterUrl(videoUrl: string, thumbnailUrl?: string | null): string | undefined {
+  if (thumbnailUrl) return thumbnailUrl
+  if (videoUrl.includes('res.cloudinary.com') && videoUrl.includes('/video/upload/')) {
+    return videoUrl
+      .replace('/video/upload/', '/video/upload/so_0,w_640,q_auto,f_auto/')
+      .replace(/\.(mp4|webm|mov)(\?.*)?$/i, '.jpg')
+  }
+  return undefined
+}
+
 function VideoCard({
   video,
   isActive = true,
@@ -536,6 +722,7 @@ function VideoCard({
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(false)
   const embed = getEmbedUrl(video.video_url)
+  const posterUrl = getVideoPosterUrl(video.video_url, video.thumbnail_url)
 
   useEffect(() => {
     if (!isActive && videoRef.current && !videoRef.current.paused) {
@@ -616,9 +803,9 @@ function VideoCard({
       onMouseEnter={isActive ? handleMouseEnter : undefined}
       onMouseLeave={isActive ? handleMouseLeave : undefined}
       onClick={isActive && !embed ? togglePlay : undefined}
-      className="group relative overflow-hidden rounded-3xl bg-ink text-white shadow-xl select-none"
+      className="group relative overflow-hidden rounded-3xl bg-cream/60 text-white shadow-xl select-none"
     >
-      <div className="relative aspect-[9/16] w-full bg-ink">
+      <div className="relative aspect-[9/16] w-full bg-cream/60">
         {embed ? (
           <iframe
             src={embed}
@@ -633,11 +820,11 @@ function VideoCard({
             <video
               ref={videoRef}
               src={video.video_url}
-              poster={video.thumbnail_url || undefined}
+              poster={posterUrl}
               muted={muted}
               loop
               playsInline
-              preload="none"
+              preload="metadata"
               className="size-full cursor-pointer object-cover"
             />
 
@@ -928,7 +1115,7 @@ export function FaqList({ compact = false, dark = false }: { compact?: boolean; 
             >
               <span>{question}</span>
               <span
-                className={`shrink-0 transition-transform duration-300 ${
+                className={`grid size-6 shrink-0 place-items-center transition-transform duration-300 ${
                   isOpen ? 'rotate-45' : ''
                 } ${isDark ? 'text-honey' : 'text-cobalt'}`}
               >
@@ -961,35 +1148,41 @@ export function FaqList({ compact = false, dark = false }: { compact?: boolean; 
 export function QuickFaq({
   eyebrowText,
   headingText,
+  imageUrl,
 }: {
   eyebrowText?: string
   headingText?: string
+  imageUrl?: string
 }) {
   return (
     <section aria-labelledby="quick-faq-title" className="bg-cream text-ink">
-      <div className={`${wrap} ${reveal} pt-12 pb-12 sm:pt-40 md:pt-14 md:pb-16`}>
-        <div className="mb-7">
-          <p className={`${eyebrow} mb-2 text-cobalt`}>
-            {eyebrowText || 'The sweet details'}
+      <div className={`${wrap} ${reveal} pt-12 pb-12 sm:pt-40 md:pt-16 md:pb-20`}>
+        <div className="mb-8 text-center md:text-left">
+          <p className={`${eyebrow} mb-2 justify-center text-cobalt md:justify-start`}>
+            {eyebrowText || ''}
           </p>
           <h2
             id="quick-faq-title"
             className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}
           >
-            {headingText || 'Good to know.'}
+            {headingText || ''}
           </h2>
         </div>
 
-        <div className="grid gap-7 md:grid-cols-[.85fr_1.15fr] md:items-start md:gap-12">
-          <div className="overflow-hidden rounded-2xl shadow-md">
-            <Photo
-              src="/images/golden-honey.webp"
-              alt="NUTB honey-infused nuts and seeds"
-              lazy
-              className="aspect-[1.6] w-full object-cover"
-            />
+        <div className="grid gap-7 md:grid-cols-[.9fr_1.1fr] md:items-center md:gap-12">
+          {imageUrl && (
+            <div className="order-2 overflow-hidden rounded-2xl shadow-md md:order-1">
+              <Photo
+                src={imageUrl}
+                alt={headingText || 'NUTB honey-infused nuts and seeds'}
+                lazy
+                className="aspect-[1.55] w-full object-cover"
+              />
+            </div>
+          )}
+          <div className="order-1 md:order-2">
+            <FaqList compact />
           </div>
-          <FaqList compact />
         </div>
       </div>
     </section>

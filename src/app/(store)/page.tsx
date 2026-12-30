@@ -12,10 +12,12 @@ import {
   GiftSection,
   HeroAndTicker,
   HomeShowcaseBlue,
+  HoneyStory,
   HowItsMade,
   QuickFaq,
   ServingIdeas,
   TestimonialsSection,
+  type FounderInfo,
   type GiftInfo,
   type HeroInfo,
   type ProcessInfo,
@@ -39,11 +41,12 @@ export default async function HomePage() {
   let videos: ServingVideoDTO[] = []
   let testimonials: TestimonialDTO[] = []
   let hero: HeroInfo | undefined
+  let founder: FounderInfo | undefined
   let showcase: ShowcaseInfo | undefined
   let process: ProcessInfo | undefined
   let giftInfo: GiftInfo | undefined
   let servingInfo: ServingInfo | undefined
-  let faqInfo: { eyebrow?: string; heading?: string } = {}
+  let faqInfo: { eyebrow?: string; heading?: string; imageUrl?: string } = {}
   let dbError: string | null = null
 
   try {
@@ -66,6 +69,15 @@ export default async function HomePage() {
       desktopImage: settings.hero_image_desktop,
       mobileImage: settings.hero_image_mobile,
       bgImage: settings.hero_bg_image_url,
+    }
+    founder = {
+      eyebrow: settings.founder_eyebrow,
+      heading: settings.founder_heading,
+      name: settings.founder_name,
+      role: settings.founder_role,
+      bio: settings.founder_bio,
+      bioMl: settings.founder_bio_ml,
+      imageUrl: settings.founder_image_url,
     }
     showcase = {
       eyebrow: settings.home_showcase_eyebrow,
@@ -130,6 +142,7 @@ export default async function HomePage() {
     faqInfo = {
       eyebrow: settings.faq_eyebrow,
       heading: settings.faq_heading,
+      imageUrl: settings.faq_image_url,
     }
   } catch (err) {
     dbError =
@@ -186,12 +199,17 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <HoneyStory founder={founder} variant="cream" />
       <HomeShowcaseBlue showcase={showcase} />
       <HowItsMade process={process} />
       <ServingIdeas videos={videos} servingInfo={servingInfo} />
       <GiftSection giftProduct={giftProduct} giftInfo={giftInfo} />
       <TestimonialsSection testimonials={testimonials} hasTopDrip />
-      <QuickFaq eyebrowText={faqInfo.eyebrow} headingText={faqInfo.heading} />
+      <QuickFaq
+        eyebrowText={faqInfo.eyebrow}
+        headingText={faqInfo.heading}
+        imageUrl={faqInfo.imageUrl}
+      />
     </>
   )
 }

@@ -48,6 +48,7 @@ export default async function StoryPage() {
     name: settings.founder_name,
     role: settings.founder_role,
     bio: settings.founder_bio,
+    bioMl: settings.founder_bio_ml,
     imageUrl: settings.founder_image_url,
   }
 
@@ -94,7 +95,7 @@ export default async function StoryPage() {
             <div className="order-2 md:order-1">
               {settings.mix_eyebrow && (
                 <p className={`${eyebrow} mb-3 text-honey`}>
-                  <SparkSvg size={16} /> {settings.mix_eyebrow}
+                  {settings.mix_eyebrow}
                 </p>
               )}
               <h2 className={`${display} text-[clamp(2rem,4.5vw,4rem)] leading-[.94] tracking-[-.045em]`}>

@@ -11,7 +11,7 @@ import type { ProductDTO } from '@/types/store'
 export function ProductCard({ product }: { product: ProductDTO }) {
   const router = useRouter()
   const { addItem, wishlistIds, toggleWishlist } = useStore()
-  const primaryImage = product.images[0]?.image_url || '/images/jar.webp'
+  const primaryImage = product.images[0]?.image_url || ''
   const defaultVariant = product.variants.find((v) => v.is_default) || product.variants[0] || null
   const inWishlist = wishlistIds.includes(product.id)
   const outOfStock = product.stock_quantity <= 0

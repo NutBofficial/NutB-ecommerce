@@ -5,10 +5,10 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
       message?: string
-      language?: 'en' | 'ml'
+      language?: 'en' | 'ml' | 'hi'
     }
     const userMessage = body.message?.trim()
-    const lang = body.language === 'ml' ? 'ml' : 'en'
+    const lang = body.language === 'ml' ? 'ml' : body.language === 'hi' ? 'hi' : 'en'
 
     if (!userMessage) {
       return NextResponse.json({ error: 'Message is required' }, { status: 400 })
@@ -87,6 +87,45 @@ export async function POST(req: NextRequest) {
         suggestedLinks = [
           { label: 'എല്ലാ ഉൽപ്പന്നങ്ങളും', href: '/shop' },
           { label: 'ഓർഡർ ട്രാക്ക് ചെയ്യുക', href: '/track-order' },
+        ]
+      }
+      return NextResponse.json({ reply, suggestedLinks })
+    }
+
+    if (lang === 'hi') {
+      if (isShipping) {
+        reply = `हम केरल से 1–2 कार्य दिवसों में ऑर्डर भेजते हैं! मानक डिलीवरी शुल्क ₹${shippingRate} है, और ₹${freeThreshold} से ऊपर के ऑर्डर पर डिलीवरी मुफ़्त है।`
+        suggestedLinks = [{ label: 'अभी खरीदें', href: '/shop' }]
+      } else if (isTrack) {
+        reply = `आप Track Order पेज पर अपने Order Reference (NUTB-...) और ईमेल से ऑर्डर की स्थिति देख सकते हैं।`
+        suggestedLinks = [{ label: 'ऑर्डर ट्रैक करें', href: '/track-order' }]
+      } else if (isWhatsapp) {
+        reply = `आप चेकआउट पर सीधे WhatsApp से ऑर्डर कर सकते हैं, या +${waNumber} पर मैसेज या ${contactEmail} पर ईमेल कर सकते हैं।`
+        suggestedLinks = [{ label: 'चेकआउट पर जाएं', href: '/checkout?method=whatsapp' }]
+      } else if (isPayment) {
+        reply = `हम Razorpay (UPI, कार्ड, नेटबैंकिंग, वॉलेट) के साथ-साथ WhatsApp डायरेक्ट ऑर्डर स्वीकार करते हैं।`
+        suggestedLinks = [{ label: 'चेकआउट पर जाएं', href: '/checkout' }]
+      } else if (isReturn) {
+        reply = `यदि आपका जार क्षतिग्रस्त प्राप्त होता है, तो डिलीवरी के 48 घंटे के भीतर ${contactEmail} पर संपर्क करें।`
+        suggestedLinks = [{ label: 'रिटर्न पॉलिसी', href: '/return-refund-policy' }]
+      } else if (isIngredient) {
+        reply = `2023 से केरल में छोटे बैच में तैयार हमारे जार में काजू, बादाम, कद्दू के बीज और शुद्ध सुनहरा शहद होता है।`
+        suggestedLinks = [{ label: 'हमारी कहानी', href: '/story' }]
+      } else if (matchedProducts.length > 0) {
+        const list = matchedProducts
+          .map((p) => `• ${p.name} (${p.short_size_label || 'Jar'}) — ₹${p.price}`)
+          .join('\n')
+        reply = `NUTB पैंट्री में उपलब्ध उत्पाद:\n${list}`
+        suggestedLinks = matchedProducts.slice(0, 3).map((p) => ({
+          label: p.name,
+          href: `/product/${p.slug}`,
+        }))
+      } else {
+        const list = products.map((p) => `• ${p.name} — ₹${p.price}`).join('\n')
+        reply = `NUTB AI में आपका स्वागत है! हमारे मुख्य उत्पाद:\n${list || '• Honey Infused Nuts & Seeds'}\n\n₹${freeThreshold} से ऊपर मुफ़्त डिलीवरी!`
+        suggestedLinks = [
+          { label: 'सभी उत्पाद', href: '/shop' },
+          { label: 'ऑर्डर ट्रैक करें', href: '/track-order' },
         ]
       }
       return NextResponse.json({ reply, suggestedLinks })
