@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import { requireAdminApi } from '@/lib/auth'
 import {
   createCoupon,
   deleteCoupon,
   listCouponsForAdmin,
   toggleCouponStatus,
-} from '@/repositories/coupon.repository'
+} from '@/lib/db/order-repo'
 
 export async function GET() {
   const guard = await requireAdminApi('coupons.manage')

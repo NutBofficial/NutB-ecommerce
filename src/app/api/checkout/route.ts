@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCustomerSession } from '@/lib/auth/session'
+import { getCustomerSession } from '@/lib/auth'
 import { checkoutSchema } from '@/lib/validation/schemas'
-import { processCheckout } from '@/services/checkout.service'
+import { processCheckout } from '@/lib/checkout'
 
 export async function POST(req: NextRequest) {
   try {

@@ -3,7 +3,7 @@ import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { display, eyebrow, reveal, wrap } from '@/lib/ui/styles'
 import { SparkSvg } from '@/components/common/FigmaArtwork'
 import { getCachedPublicSettings } from '@/lib/cache/store-cache'
-import { getPageBySlug } from '@/repositories/settings.repository'
+import { getPageBySlug } from '@/lib/db/cms-repo'
 import { ContactFormClient } from '@/components/common/ContactFormClient'
 
 export const dynamic = 'force-dynamic'

@@ -29,10 +29,10 @@ import {
   getCachedPublicSettings,
   getCachedServingVideos,
 } from '@/lib/cache/store-cache'
-import type { ServingVideoDTO, TestimonialDTO } from '@/repositories/cms.repository'
-import type { ProductDTO } from '@/types'
+import type { ServingVideoDTO, TestimonialDTO } from '@/lib/db/cms-repo'
+import type { ProductDTO } from '@/types/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export default async function HomePage() {
   let products: ProductDTO[] = []

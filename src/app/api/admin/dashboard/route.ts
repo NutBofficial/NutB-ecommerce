@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
-import { getDashboardAnalytics } from '@/repositories/order.repository'
+import { requireAdminApi } from '@/lib/auth'
+import { getDashboardAnalytics } from '@/lib/db/order-repo'
 
 export async function GET() {
   const guard = await requireAdminApi('dashboard.view')

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { forgotPasswordSchema } from '@/lib/validation/schemas'
-import { generateSecureToken, hashToken } from '@/lib/auth/password'
-import { createPasswordResetToken, findUserByEmail } from '@/repositories/user.repository'
-import { sendTransactionalEmail } from '@/lib/brevo/client'
+import { generateSecureToken, hashToken } from '@/lib/auth'
+import { createPasswordResetToken, findUserByEmail } from '@/lib/db/user-repo'
+import { sendTransactionalEmail } from '@/lib/brevo'
 
 export async function POST(req: NextRequest) {
   try {

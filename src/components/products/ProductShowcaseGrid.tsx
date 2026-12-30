@@ -1,8 +1,6 @@
-'use client'
-
 import { stagger } from '@/lib/ui/styles'
 import { ProductCard } from '@/components/products/ProductCard'
-import type { ProductDTO } from '@/types'
+import type { ProductDTO } from '@/types/store'
 
 export function ProductShowcaseGrid({ products }: { products: ProductDTO[] }) {
   return (

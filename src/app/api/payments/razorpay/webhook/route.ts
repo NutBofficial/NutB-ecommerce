@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyRazorpayWebhookSignature } from '@/lib/razorpay/client'
+import { verifyRazorpayWebhookSignature } from '@/lib/razorpay'
 import {
   markRazorpayPaymentCapturedIdempotent,
   markRazorpayPaymentFailed,
-} from '@/repositories/payment.repository'
-import { writeAuditLog } from '@/repositories/admin.repository'
+} from '@/lib/db/order-repo'
+import { writeAuditLog } from '@/lib/db/user-repo'
+import { notifyRazorpayOrderCaptured } from '@/lib/order-notifications'
 
 export async function POST(req: NextRequest) {
   const rawBody = await req.text()
@@ -29,14 +30,35 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const paymentEntity = event.payload?.payment?.entity
+    const paymentEntity = event.payload?.payment?.entity as
+      | {
+          id?: string
+          order_id?: string
+          status?: string
+          amount?: number
+          currency?: string
+          method?: string
+          error_description?: string
+        }
+      | undefined
     if (event.event === 'payment.captured' && paymentEntity?.order_id && paymentEntity?.id) {
-      await markRazorpayPaymentCapturedIdempotent({
+      if (paymentEntity.status && paymentEntity.status !== 'captured') {
+        return NextResponse.json({ error: 'Payment not in captured status' }, { status: 400 })
+      }
+      const result = await markRazorpayPaymentCapturedIdempotent({
         razorpayOrderId: paymentEntity.order_id,
         razorpayPaymentId: paymentEntity.id,
         methodDetail: paymentEntity.method || 'razorpay_webhook',
+        paidAmountPaise:
+          typeof paymentEntity.amount === 'number' ? paymentEntity.amount : undefined,
+        paidCurrency: paymentEntity.currency,
         gatewayPayload: event as unknown as Record<string, unknown>,
       })
+      if (!result.alreadyProcessed) {
+        await notifyRazorpayOrderCaptured(result.orderReference, {
+          outOfStockAfterExpiry: result.outOfStockAfterExpiry,
+        }).catch(() => undefined)
+      }
     } else if (event.event === 'payment.failed' && paymentEntity?.order_id) {
       await markRazorpayPaymentFailed({
         razorpayOrderId: paymentEntity.order_id,

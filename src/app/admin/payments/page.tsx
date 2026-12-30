@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { rupees } from '@/components/common/FigmaArtwork'
+import { getAdminCache, setAdminCache } from '@/lib/admin/client-cache'
 
 interface PaymentRow {
   id: number
@@ -17,16 +18,31 @@ interface PaymentRow {
 }
 
 export default function AdminPaymentsPage() {
-  const [payments, setPayments] = useState<PaymentRow[]>([])
+  const cached = getAdminCache<{ payments: PaymentRow[]; hasMore: boolean }>('admin:payments:1')
+  const [payments, setPayments] = useState<PaymentRow[]>(cached?.payments ?? [])
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(cached?.hasMore ?? false)
 
-  async function load() {
-    const res = await fetch('/api/admin/payments')
+  async function load(targetPage = page) {
+    const cacheKey = `admin:payments:${targetPage}`
+    const hit = getAdminCache<{ payments: PaymentRow[]; hasMore: boolean }>(cacheKey)
+    if (hit) {
+      setPayments(hit.payments)
+      setHasMore(hit.hasMore)
+      setPage(targetPage)
+    }
+    const res = await fetch(`/api/admin/payments?page=${targetPage}&limit=50`)
     const d = await res.json()
-    setPayments(d.payments || [])
+    const nextPayments = d.payments || []
+    const nextHasMore = Boolean(d.hasMore)
+    setPayments(nextPayments)
+    setHasMore(nextHasMore)
+    setPage(targetPage)
+    setAdminCache(cacheKey, { payments: nextPayments, hasMore: nextHasMore })
   }
 
   useEffect(() => {
-    load()
+    load(1)
   }, [])
 
   async function refund(p: PaymentRow) {
@@ -85,6 +101,27 @@ export default function AdminPaymentsPage() {
             ))}
           </tbody>
         </table>
+        {(page > 1 || hasMore) && (
+          <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4 text-xs font-bold">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => load(Math.max(1, page - 1))}
+              className="rounded-lg border border-ink/20 px-4 py-2 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span>Page {page}</span>
+            <button
+              type="button"
+              disabled={!hasMore}
+              onClick={() => load(page + 1)}
+              className="rounded-lg border border-ink/20 px-4 py-2 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </AdminShell>
   )

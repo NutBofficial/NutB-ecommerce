@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { listPublishedProducts } from '@/repositories/product.repository'
+import { getCachedAllProducts } from '@/lib/cache/store-cache'
+import { listPublishedProducts } from '@/lib/db/catalog-repo'
 
 export async function GET(req: NextRequest) {
   try {
@@ -9,6 +10,21 @@ export async function GET(req: NextRequest) {
     const sortParam = searchParams.get('sort') as 'featured' | 'low' | 'high' | 'newest' | null
     const minPrice = searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : undefined
     const maxPrice = searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined
+
+    const isCacheableDefault =
+      !search &&
+      (!sortParam || sortParam === 'featured') &&
+      !Number.isFinite(minPrice) &&
+      !Number.isFinite(maxPrice)
+
+    if (isCacheableDefault) {
+      const all = await getCachedAllProducts()
+      const products =
+        categorySlug && categorySlug !== 'all'
+          ? all.filter((p) => p.category_slug === categorySlug)
+          : all
+      return NextResponse.json({ products })
+    }
 
     const products = await listPublishedProducts({
       categorySlug,

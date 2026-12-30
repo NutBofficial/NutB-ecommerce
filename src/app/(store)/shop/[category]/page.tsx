@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ShopCatalogClient } from '@/components/products/ShopCatalogClient'
-import { findCategoryBySlug, listActiveCategories } from '@/repositories/category.repository'
-import { listPublishedProducts } from '@/repositories/product.repository'
+import { findCategoryBySlug, listActiveCategories } from '@/lib/db/catalog-repo'
+import { listPublishedProducts } from '@/lib/db/catalog-repo'
 
 export const dynamic = 'force-dynamic'
 

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
-import { executeSql } from '@/lib/db/query'
+import { requireAdminApi } from '@/lib/auth'
+import { executeSql } from '@/lib/db/pool'
 import {
   listBannersForAdmin,
   listEmailTemplatesForAdmin,
   listPagesForAdmin,
   listReviewsForAdmin,
-} from '@/repositories/settings.repository'
-import { listShippingMethodsForAdmin, updateShippingMethod } from '@/repositories/shipping.repository'
+} from '@/lib/db/cms-repo'
+import { listShippingMethodsForAdmin, updateShippingMethod } from '@/lib/db/order-repo'
 import { invalidateStoreCache } from '@/lib/cache/store-cache'
 
 export async function GET(req: NextRequest) {

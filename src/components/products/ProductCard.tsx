@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import { Heart, ShoppingBag } from 'lucide-react'
 import { ProductArt, rupees } from '@/components/common/FigmaArtwork'
 import { useStore } from '@/components/common/StoreProvider'
-import type { ProductDTO } from '@/types'
+import type { ProductDTO } from '@/types/store'
 
 export function ProductCard({ product }: { product: ProductDTO }) {
   const router = useRouter()

@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import type { RowDataPacket } from 'mysql2/promise'
+import { requireAdminApi } from '@/lib/auth'
 import { invalidateStoreCache } from '@/lib/cache/store-cache'
+import { deleteFromCloudinaryByUrl } from '@/lib/cloudinary'
+import { dbQueryOne } from '@/lib/db/pool'
 import {
   createServingVideo,
   deleteServingVideo,
   listAllServingVideosForAdmin,
   updateServingVideo,
-} from '@/repositories/cms.repository'
+} from '@/lib/db/cms-repo'
 
 export async function GET() {
   const guard = await requireAdminApi('content.manage')
@@ -44,7 +47,17 @@ export async function DELETE(req: NextRequest) {
   if (guard.error) return guard.error
   const id = Number(new URL(req.url).searchParams.get('id'))
   if (!id) return NextResponse.json({ error: 'Video ID required' }, { status: 400 })
+
+  const existing = await dbQueryOne<
+    RowDataPacket & { video_url: string | null; thumbnail_url: string | null }
+  >('SELECT video_url, thumbnail_url FROM serving_videos WHERE id = ? LIMIT 1', [id])
+
   await deleteServingVideo(id)
+  await Promise.allSettled([
+    deleteFromCloudinaryByUrl(existing?.video_url, 'video'),
+    deleteFromCloudinaryByUrl(existing?.thumbnail_url, 'image'),
+  ])
+
   invalidateStoreCache()
   return NextResponse.json({ ok: true })
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { getCustomerSession } from '@/lib/auth/session'
-import { findUserById } from '@/repositories/user.repository'
+import { getCustomerSession } from '@/lib/auth'
+import { findUserById } from '@/lib/db/user-repo'
 
 export async function GET() {
   const session = await getCustomerSession()

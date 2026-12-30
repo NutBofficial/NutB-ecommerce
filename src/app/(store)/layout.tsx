@@ -1,6 +1,6 @@
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
-import { SupportWidget } from '@/components/common/SupportWidget'
+import { SupportWidgetLazy } from '@/components/common/SupportWidgetLazy'
 import { getCachedPublicSettings } from '@/lib/cache/store-cache'
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -23,7 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         businessAddress={settings.business_address}
         siteTagline={settings.site_tagline}
       />
-      <SupportWidget whatsappNumber={settings.whatsapp_business_number} />
+      <SupportWidgetLazy whatsappNumber={settings.whatsapp_business_number} />
     </div>
   )
 }
