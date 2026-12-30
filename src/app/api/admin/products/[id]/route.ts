@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import type { RowDataPacket } from 'mysql2/promise'
+import { requireAdminApi } from '@/lib/auth'
 import { adminProductSchema } from '@/lib/validation/schemas'
 import {
   deleteProduct,
   updateProductWithInventory,
-} from '@/repositories/product.repository'
-import { writeAuditLog } from '@/repositories/admin.repository'
+} from '@/lib/db/catalog-repo'
+import { dbQuery } from '@/lib/db/pool'
+import { writeAuditLog } from '@/lib/db/user-repo'
 import { invalidateStoreCache } from '@/lib/cache/store-cache'
+import { deleteFromCloudinaryByUrl } from '@/lib/cloudinary'
 
 export async function PUT(
   req: NextRequest,
@@ -27,7 +30,18 @@ export async function PUT(
       )
     }
 
+    const previousImages = await dbQuery<Array<RowDataPacket & { image_url: string }>>(
+      'SELECT image_url FROM product_images WHERE product_id = ?',
+      [productId]
+    )
+
     await updateProductWithInventory(productId, parsed.data)
+
+    for (const img of previousImages) {
+      if (img.image_url && img.image_url !== parsed.data.image_url) {
+        await deleteFromCloudinaryByUrl(img.image_url, 'image').catch(() => undefined)
+      }
+    }
     await writeAuditLog({
       actorType: 'admin',
       actorId: guard.session.sub,
@@ -53,7 +67,15 @@ export async function DELETE(
   const { id } = await context.params
   const productId = Number(id)
 
+  const images = await dbQuery<Array<RowDataPacket & { image_url: string }>>(
+    'SELECT image_url FROM product_images WHERE product_id = ?',
+    [productId]
+  )
+
   await deleteProduct(productId)
+  await Promise.allSettled(
+    images.map((img) => deleteFromCloudinaryByUrl(img.image_url, 'image'))
+  )
   await writeAuditLog({
     actorType: 'admin',
     actorId: guard.session.sub,

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Plus, Trash2, Upload, Video, X } from 'lucide-react'
 import { AdminShell } from '@/components/admin/AdminShell'
-import type { ServingVideoDTO } from '@/repositories/cms.repository'
+import type { ServingVideoDTO } from '@/lib/db/cms-repo'
 
 function VideoStaticPreview({
   videoUrl,
@@ -103,15 +103,49 @@ export default function AdminVideosPage() {
 
   async function uploadFile(file: File | undefined, target: 'video' | 'thumb') {
     if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      alert(target === 'video' ? 'Video must be 5 MB or smaller.' : 'Image must be 5 MB or smaller.')
+      return
+    }
     setUploading(true)
     try {
+      if (target === 'video') {
+        // Direct browser-to-Cloudinary upload so large videos bypass Vercel
+        const sigRes = await fetch('/api/admin/upload?folder=nutb%2Fvideos')
+        const sig = await sigRes.json().catch(() => ({}))
+        if (!sigRes.ok || !sig.signature) {
+          alert(sig.error || `Upload failed (HTTP ${sigRes.status})`)
+          return
+        }
+
+        const fd = new FormData()
+        fd.append('file', file)
+        fd.append('api_key', sig.apiKey)
+        fd.append('timestamp', String(sig.timestamp))
+        fd.append('folder', sig.folder)
+        fd.append('signature', sig.signature)
+
+        const cloudRes = await fetch(
+          `https://api.cloudinary.com/v1_1/${sig.cloudName}/video/upload`,
+          { method: 'POST', body: fd }
+        )
+        const cloudData = await cloudRes.json().catch(() => ({}))
+        if (cloudRes.ok && cloudData.secure_url) {
+          setVideoUrl(cloudData.secure_url)
+        } else {
+          alert(cloudData.error?.message || `Cloudinary upload failed (HTTP ${cloudRes.status})`)
+        }
+        return
+      }
+
       const fd = new FormData()
       fd.append('file', file)
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (res.ok && data.url) {
-        if (target === 'video') setVideoUrl(data.url)
-        else setThumbnailUrl(data.url)
+        setThumbnailUrl(data.url)
+      } else {
+        alert(data.error || `Upload failed (HTTP ${res.status})`)
       }
     } finally {
       setUploading(false)
@@ -320,7 +354,7 @@ export default function AdminVideosPage() {
                   </label>
 
                   <label className="block text-xs font-bold">
-                    Video File (.mp4 / .webm) or URL *
+                    Video File (.mp4 / .webm, Max 5 MB) or URL *
                     <div className="mt-1 flex gap-2">
                       <input
                         required

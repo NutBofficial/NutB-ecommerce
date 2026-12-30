@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { ShopCatalogClient } from '@/components/products/ShopCatalogClient'
 import { getCachedAllProducts, getCachedCategories } from '@/lib/cache/store-cache'
-import type { CategoryDTO, ProductDTO } from '@/types'
+import type { CategoryDTO, ProductDTO } from '@/types/store'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Shop',

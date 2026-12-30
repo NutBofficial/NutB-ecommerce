@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { findOrderForTracking } from '@/repositories/order.repository'
+import { findOrderForTracking } from '@/lib/db/order-repo'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)

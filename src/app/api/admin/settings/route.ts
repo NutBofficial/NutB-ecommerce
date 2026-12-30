@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
+import { requireAdminApi } from '@/lib/auth'
 import {
   listAllWebsiteSettings,
   upsertWebsiteSetting,
-} from '@/repositories/settings.repository'
-import { isRazorpayConfigured } from '@/lib/razorpay/client'
-import { isBrevoConfigured } from '@/lib/brevo/client'
-import { isWhatsAppCloudConfigured } from '@/lib/whatsapp/client'
+} from '@/lib/db/cms-repo'
+import { isRazorpayConfigured } from '@/lib/razorpay'
+import { isBrevoConfigured } from '@/lib/brevo'
+import { isWhatsAppCloudConfigured } from '@/lib/whatsapp'
 import { invalidateStoreCache } from '@/lib/cache/store-cache'
 
 export async function GET() {

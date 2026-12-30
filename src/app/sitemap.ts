@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
-import { listActiveCategories } from '@/repositories/category.repository'
-import { listPublishedProducts } from '@/repositories/product.repository'
+import { listActiveCategories } from '@/lib/db/catalog-repo'
+import { listPublishedProducts } from '@/lib/db/catalog-repo'
 
 export const dynamic = 'force-dynamic'
 

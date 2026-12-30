@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireCustomerApi } from '@/lib/auth/guards'
+import { requireCustomerApi } from '@/lib/auth'
 import { addressSchema } from '@/lib/validation/schemas'
 import {
   createUserAddress,
   deleteUserAddress,
   getUserAddresses,
-} from '@/repositories/user.repository'
+} from '@/lib/db/user-repo'
 
 export async function GET() {
   const guard = await requireCustomerApi()

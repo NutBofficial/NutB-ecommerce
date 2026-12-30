@@ -1,86 +1,106 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireAdminApi } from '@/lib/auth/guards'
-import { createRazorpayRefund } from '@/lib/razorpay/client'
-import { recordRefund } from '@/repositories/payment.repository'
-import { queryOne } from '@/lib/db/query'
-import { sendTransactionalEmail } from '@/lib/brevo/client'
-import type { RowDataPacket } from 'mysql2/promise'
+import { z } from 'zod'
+import { requireAdminApi } from '@/lib/auth'
+import { createRazorpayRefund } from '@/lib/razorpay'
+import {
+  finalizeRefundTransaction,
+  reserveRefundTransaction,
+} from '@/lib/db/order-repo'
+import { sendTransactionalEmail } from '@/lib/brevo'
+
+const refundSchema = z.object({
+  paymentId: z.coerce.number().int().positive(),
+  amount: z.coerce.number().positive(),
+  reason: z.string().trim().max(255).optional(),
+})
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAdminApi('payments.manage')
-  if (guard.error) return guard.error
+  try {
+    const guard = await requireAdminApi('payments.manage')
+    if (guard.error) return guard.error
 
-  const body = (await req.json()) as {
-    paymentId?: number
-    amount?: number
-    reason?: string
-  }
-
-  if (!body.paymentId || !body.amount || body.amount <= 0) {
-    return NextResponse.json({ error: 'paymentId and positive amount are required' }, { status: 400 })
-  }
-
-  const payment = await queryOne<
-    RowDataPacket & {
-      id: number
-      order_id: number
-      gateway: string
-      razorpay_payment_id: string | null
-      amount: number
-      status: string
-      order_reference: string
-      customer_email: string
-      customer_name: string
+    const body = await req.json()
+    const parsed = refundSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'paymentId and positive amount are required' },
+        { status: 400 }
+      )
     }
-  >(
-    `SELECT p.*, o.order_reference, o.customer_email, o.customer_name
-     FROM payments p
-     JOIN orders o ON o.id = p.order_id
-     WHERE p.id = ? LIMIT 1`,
-    [body.paymentId]
-  )
 
-  if (!payment || payment.status !== 'captured') {
-    return NextResponse.json({ error: 'Only captured payments can be refunded' }, { status: 400 })
-  }
+    const { paymentId, amount } = parsed.data
+    const reason = parsed.data.reason || 'Admin initiated refund'
 
-  let rzpRefundId: string | null = null
-  let payload: Record<string, unknown> | null = null
+    let reservation
+    try {
+      reservation = await reserveRefundTransaction({
+        paymentId,
+        amount,
+        reason,
+        adminId: guard.session.sub,
+      })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Refund validation failed'
+      return NextResponse.json({ error: message }, { status: 400 })
+    }
 
-  if (payment.gateway === 'razorpay' && payment.razorpay_payment_id) {
-    const res = await createRazorpayRefund({
-      razorpayPaymentId: payment.razorpay_payment_id,
-      amountInr: body.amount,
-      notes: { reason: body.reason || 'Admin initiated refund' },
+    const { refundId, refundReference, payment } = reservation
+
+    let rzpRefundId: string | null = null
+    let payload: Record<string, unknown> | null = null
+
+    try {
+      if (payment.gateway === 'razorpay' && payment.razorpay_payment_id) {
+        const res = await createRazorpayRefund({
+          razorpayPaymentId: payment.razorpay_payment_id,
+          amountInr: amount,
+          notes: { reason, refundReference },
+        })
+        rzpRefundId = res.id
+        payload = res as unknown as Record<string, unknown>
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Razorpay refund failed'
+      await finalizeRefundTransaction({
+        refundId,
+        paymentId: payment.id,
+        orderId: payment.order_id,
+        refundReference,
+        reason: `${reason} (${message})`,
+        adminId: guard.session.sub,
+        status: 'failed',
+      }).catch(() => undefined)
+      return NextResponse.json({ error: message }, { status: 502 })
+    }
+
+    await finalizeRefundTransaction({
+      refundId,
+      paymentId: payment.id,
+      orderId: payment.order_id,
+      refundReference,
+      razorpayRefundId: rzpRefundId,
+      reason,
+      adminId: guard.session.sub,
+      status: 'processed',
+      payload,
     })
-    rzpRefundId = res.id
-    payload = res as unknown as Record<string, unknown>
+
+    await sendTransactionalEmail({
+      templateKey: 'refund_confirmation',
+      toEmail: payment.customer_email,
+      toName: payment.customer_name,
+      orderId: payment.order_id,
+      fallbackSubject: `Refund Processed for Order ${payment.order_reference} | NUTB`,
+      fallbackTitle: 'Refund Processed',
+      fallbackBodyHtml: `<p>A refund of <strong>₹{{refundAmount}}</strong> for order <strong>{{orderReference}}</strong> has been processed.</p>`,
+      variables: {
+        orderReference: payment.order_reference,
+        refundAmount: `₹${amount.toFixed(2)}`,
+      },
+    }).catch(() => undefined)
+
+    return NextResponse.json({ ok: true, refundReference })
+  } catch {
+    return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
-
-  const refundRef = await recordRefund({
-    paymentId: payment.id,
-    orderId: payment.order_id,
-    razorpayRefundId: rzpRefundId,
-    amount: body.amount,
-    reason: body.reason || 'Admin initiated refund',
-    adminId: guard.session.sub,
-    status: 'processed',
-    payload,
-  })
-
-  await sendTransactionalEmail({
-    templateKey: 'refund_confirmation',
-    toEmail: payment.customer_email,
-    toName: payment.customer_name,
-    orderId: payment.order_id,
-    fallbackSubject: `Refund Processed for Order ${payment.order_reference} | NUTB`,
-    fallbackTitle: 'Refund Processed',
-    fallbackBodyHtml: `<p>A refund of <strong>₹{{refundAmount}}</strong> for order <strong>{{orderReference}}</strong> has been processed.</p>`,
-    variables: {
-      orderReference: payment.order_reference,
-      refundAmount: `₹${body.amount.toFixed(2)}`,
-    },
-  }).catch(() => undefined)
-
-  return NextResponse.json({ ok: true, refundReference: refundRef })
 }

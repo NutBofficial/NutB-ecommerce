@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { rupees } from '@/components/common/FigmaArtwork'
+import { getAdminCache, setAdminCache } from '@/lib/admin/client-cache'
 
 interface CustomerRow {
   id: number
@@ -15,17 +16,34 @@ interface CustomerRow {
 }
 
 export default function AdminCustomersPage() {
-  const [customers, setCustomers] = useState<CustomerRow[]>([])
+  const cached = getAdminCache<{ customers: CustomerRow[]; hasMore: boolean }>('admin:customers:1:')
+  const [customers, setCustomers] = useState<CustomerRow[]>(cached?.customers ?? [])
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(cached?.hasMore ?? false)
 
-  async function load() {
-    const res = await fetch(`/api/admin/customers?search=${encodeURIComponent(search)}`)
+  async function load(targetPage = page) {
+    const cacheKey = `admin:customers:${targetPage}:${search}`
+    const hit = getAdminCache<{ customers: CustomerRow[]; hasMore: boolean }>(cacheKey)
+    if (hit) {
+      setCustomers(hit.customers)
+      setHasMore(hit.hasMore)
+      setPage(targetPage)
+    }
+    const res = await fetch(
+      `/api/admin/customers?search=${encodeURIComponent(search)}&page=${targetPage}&limit=50`
+    )
     const d = await res.json()
-    setCustomers(d.customers || [])
+    const nextCustomers = d.customers || []
+    const nextHasMore = Boolean(d.hasMore)
+    setCustomers(nextCustomers)
+    setHasMore(nextHasMore)
+    setPage(targetPage)
+    setAdminCache(cacheKey, { customers: nextCustomers, hasMore: nextHasMore })
   }
 
   useEffect(() => {
-    load()
+    load(1)
   }, [])
 
   return (
@@ -40,7 +58,7 @@ export default function AdminCustomersPage() {
         />
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(1)}
           className="rounded-lg bg-ink px-4 text-xs font-extrabold text-white"
         >
           Search
@@ -70,6 +88,27 @@ export default function AdminCustomersPage() {
             ))}
           </tbody>
         </table>
+        {(page > 1 || hasMore) && (
+          <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4 text-xs font-bold">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => load(Math.max(1, page - 1))}
+              className="rounded-lg border border-ink/20 px-4 py-2 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span>Page {page}</span>
+            <button
+              type="button"
+              disabled={!hasMore}
+              onClick={() => load(page + 1)}
+              className="rounded-lg border border-ink/20 px-4 py-2 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </AdminShell>
   )

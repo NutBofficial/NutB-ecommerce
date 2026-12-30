@@ -5,7 +5,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Plus, Trash2, Upload, X } from 'lucide-react'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { rupees } from '@/components/common/FigmaArtwork'
-import type { CategoryDTO, ProductDTO } from '@/types'
+import { getAdminCache, setAdminCache } from '@/lib/admin/client-cache'
+import type { CategoryDTO, ProductDTO } from '@/types/store'
 
 const emptyForm = {
   category_id: 1,
@@ -29,11 +30,13 @@ const emptyForm = {
 }
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<ProductDTO[]>([])
-  const [categories, setCategories] = useState<CategoryDTO[]>([])
+  const cached = getAdminCache<{ products: ProductDTO[]; categories: CategoryDTO[] }>('admin:products')
+  const [products, setProducts] = useState<ProductDTO[]>(cached?.products ?? [])
+  const [categories, setCategories] = useState<CategoryDTO[]>(cached?.categories ?? [])
   const [modalOpen, setModalOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
   const [form, setForm] = useState(emptyForm)
 
   async function loadAll() {
@@ -43,8 +46,11 @@ export default function AdminProductsPage() {
     ])
     const pData = await pRes.json()
     const cData = await cRes.json()
-    setProducts(pData.products || [])
-    setCategories(cData.categories || [])
+    const nextProducts = pData.products || []
+    const nextCategories = cData.categories || []
+    setProducts(nextProducts)
+    setCategories(nextCategories)
+    setAdminCache('admin:products', { products: nextProducts, categories: nextCategories })
   }
 
   useEffect(() => {
@@ -54,12 +60,19 @@ export default function AdminProductsPage() {
   async function uploadImage(file: File | undefined) {
     if (!file) return
     setUploading(true)
+    setUploadError('')
     try {
       const fd = new FormData()
       fd.append('file', file)
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-      const d = await res.json()
-      if (res.ok && d.url) setForm((prev) => ({ ...prev, image_url: d.url }))
+      const d = await res.json().catch(() => ({}))
+      if (res.ok && d.url) {
+        setForm((prev) => ({ ...prev, image_url: d.url }))
+      } else {
+        setUploadError(d.error || `Upload failed (HTTP ${res.status})`)
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
       setUploading(false)
     }
@@ -320,6 +333,9 @@ export default function AdminProductsPage() {
                       onChange={(e) => uploadImage(e.target.files?.[0])}
                     />
                   </label>
+                  {uploadError && (
+                    <p className="text-xs font-bold text-red-600">{uploadError}</p>
+                  )}
                 </div>
               </div>
 

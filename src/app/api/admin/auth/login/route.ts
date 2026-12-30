@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { loginSchema } from '@/lib/validation/schemas'
-import { verifyPassword } from '@/lib/auth/password'
-import { setAdminSessionCookie } from '@/lib/auth/session'
-import { findAdminByEmail, touchAdminLastLogin, writeAuditLog } from '@/repositories/admin.repository'
+import { verifyPassword } from '@/lib/auth'
+import { setAdminSessionCookie } from '@/lib/auth'
+import { findAdminByEmail, touchAdminLastLogin, writeAuditLog } from '@/lib/db/user-repo'
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,7 +28,6 @@ export async function POST(req: NextRequest) {
       uuid: admin.uuid,
       email: admin.email,
       name: admin.name,
-      roleSlug: admin.role_slug,
     })
 
     await writeAuditLog({
@@ -44,8 +43,7 @@ export async function POST(req: NextRequest) {
         id: admin.id,
         name: admin.name,
         email: admin.email,
-        roleName: admin.role_name,
-        roleSlug: admin.role_slug,
+        role: 'admin',
       },
     })
   } catch (err) {

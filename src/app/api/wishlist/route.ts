@@ -1,12 +1,12 @@
 import crypto from 'node:crypto'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-import { getCustomerSession } from '@/lib/auth/session'
+import { getCustomerSession } from '@/lib/auth'
 import {
   getOrCreateWishlistId,
   getWishlistProducts,
   toggleWishlistItem,
-} from '@/repositories/wishlist.repository'
+} from '@/lib/db/user-repo'
 
 const GUEST_WISHLIST_COOKIE = 'nutb_guest_wishlist'
 

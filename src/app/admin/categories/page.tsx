@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { AdminShell } from '@/components/admin/AdminShell'
-import type { CategoryDTO } from '@/types'
+import type { CategoryDTO } from '@/types/store'
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<CategoryDTO[]>([])

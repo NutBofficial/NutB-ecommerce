@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { CreditCard, MessageCircle, MessageSquare, Printer, Truck } from 'lucide-react'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { rupees } from '@/components/common/FigmaArtwork'
+import { getAdminCache, setAdminCache } from '@/lib/admin/client-cache'
 
 interface OrderRow {
   id: number
@@ -29,15 +30,28 @@ interface WaLog {
 }
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<OrderRow[]>([])
-  const [waLogs, setWaLogs] = useState<WaLog[]>([])
+  const cached = getAdminCache<{ orders: OrderRow[]; hasMore: boolean; waLogs: WaLog[] }>(
+    'admin:orders:1:'
+  )
+  const [orders, setOrders] = useState<OrderRow[]>(cached?.orders ?? [])
+  const [waLogs, setWaLogs] = useState<WaLog[]>(cached?.waLogs ?? [])
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(cached?.hasMore ?? false)
   const [selectedRef, setSelectedRef] = useState<string | null>(null)
   const [carrier, setCarrier] = useState('Delhivery')
   const [trackingNumber, setTrackingNumber] = useState('')
 
-  async function load() {
-    const params = new URLSearchParams()
+  async function load(targetPage = page) {
+    const cacheKey = `admin:orders:${targetPage}:${search}`
+    const hit = getAdminCache<{ orders: OrderRow[]; hasMore: boolean; waLogs: WaLog[] }>(cacheKey)
+    if (hit) {
+      setOrders(hit.orders)
+      setHasMore(hit.hasMore)
+      setWaLogs(hit.waLogs)
+      setPage(targetPage)
+    }
+    const params = new URLSearchParams({ page: String(targetPage), limit: '50' })
     if (search) params.set('search', search)
     const [oRes, wRes] = await Promise.all([
       fetch(`/api/admin/orders?${params.toString()}`),
@@ -45,12 +59,18 @@ export default function AdminOrdersPage() {
     ])
     const oData = await oRes.json()
     const wData = await wRes.json()
-    setOrders(oData.orders || [])
-    setWaLogs(wData.logs || [])
+    const nextOrders = oData.orders || []
+    const nextHasMore = Boolean(oData.hasMore)
+    const nextLogs = wData.logs || []
+    setOrders(nextOrders)
+    setHasMore(nextHasMore)
+    setPage(targetPage)
+    setWaLogs(nextLogs)
+    setAdminCache(cacheKey, { orders: nextOrders, hasMore: nextHasMore, waLogs: nextLogs })
   }
 
   useEffect(() => {
-    load()
+    load(1)
   }, [])
 
   async function updateStatus(reference: string, orderStatus: string, paymentStatus?: string) {
@@ -166,7 +186,7 @@ export default function AdminOrdersPage() {
         />
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(1)}
           className="rounded-lg bg-ink px-4 text-xs font-extrabold text-white"
         >
           Search
@@ -188,6 +208,28 @@ export default function AdminOrdersPage() {
         </h2>
         {renderOrderTable(whatsappOrders, 'No WhatsApp orders yet.')}
       </div>
+
+      {(page > 1 || hasMore) && (
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-ink/10 bg-white px-5 py-3 text-xs font-bold">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => load(Math.max(1, page - 1))}
+            className="rounded-lg border border-ink/20 px-4 py-2 disabled:opacity-40"
+          >
+            Previous
+          </button>
+          <span>Page {page}</span>
+          <button
+            type="button"
+            disabled={!hasMore}
+            onClick={() => load(page + 1)}
+            className="rounded-lg border border-ink/20 px-4 py-2 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
 
       {/* WhatsApp Notification Logs */}
       <div className="mt-6 overflow-x-auto rounded-2xl border border-ink/10 bg-white p-5">

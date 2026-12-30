@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
 
 export const wrap = 'mx-auto w-full max-w-[1440px] px-3.5 sm:px-10 lg:px-16'
@@ -44,12 +45,14 @@ export function Photo({
   src,
   alt,
   className = '',
-  lazy = false,
+  lazy = true,
+  sizes = '(max-width: 768px) 100vw, 50vw',
 }: {
   src: string
   alt: string
   className?: string
   lazy?: boolean
+  sizes?: string
 }) {
   const [failed, setFailed] = useState(false)
   if (failed) {
@@ -63,14 +66,19 @@ export function Photo({
       </div>
     )
   }
+  const isSvgOrData = src.endsWith('.svg') || src.startsWith('data:')
   return (
-    <img
+    <Image
       src={src}
       alt={alt}
+      width={800}
+      height={800}
+      sizes={sizes}
       className={className}
       onError={() => setFailed(true)}
       draggable={false}
-      loading={lazy ? 'lazy' : 'eager'}
+      priority={!lazy}
+      unoptimized={isSvgOrData}
     />
   )
 }
@@ -135,12 +143,16 @@ export function ProductArt({
   tag,
   color,
   imageUrl,
+  lazy = true,
+  sizes = '(max-width: 640px) 45vw, 320px',
 }: {
   slug: string
   name: string
   tag: string | null
   color: string
   imageUrl: string
+  lazy?: boolean
+  sizes?: string
 }) {
   const isDuo = slug.includes('duo')
   const isGift = slug.includes('gift') || imageUrl.includes('packaging')
@@ -160,6 +172,8 @@ export function ProductArt({
         <Photo
           src={imageUrl}
           alt={name}
+          lazy={lazy}
+          sizes={sizes}
           className="absolute h-[82%] w-[88%] rounded-xl object-cover shadow-lg transition duration-500 group-hover:scale-105 sm:h-[76%] sm:w-[82%]"
         />
       ) : (
@@ -167,6 +181,8 @@ export function ProductArt({
           <Photo
             src={imageUrl}
             alt={name}
+            lazy={lazy}
+            sizes={sizes}
             className={`relative z-10 h-[82%] w-auto object-contain drop-shadow-[7px_12px_7px_#24152f45] sm:h-[72%] ${
               isDuo ? '-translate-x-[25%] -rotate-8' : 'rotate-8'
             }`}

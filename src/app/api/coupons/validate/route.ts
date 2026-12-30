@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateCouponForSubtotal } from '@/repositories/coupon.repository'
+import { validateCouponForSubtotal } from '@/lib/db/order-repo'
 
 export async function POST(req: NextRequest) {
   try {

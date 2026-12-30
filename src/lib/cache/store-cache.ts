@@ -3,10 +3,10 @@ import {
   listActiveServingVideos,
   listAllActiveTestimonials,
   listFeaturedTestimonialsForHome,
-} from '@/repositories/cms.repository'
-import { listActiveCategories } from '@/repositories/category.repository'
-import { listPublishedProducts } from '@/repositories/product.repository'
-import { getPublicWebsiteSettings } from '@/repositories/settings.repository'
+} from '@/lib/db/cms-repo'
+import { listActiveCategories } from '@/lib/db/catalog-repo'
+import { findPublishedProductBySlug, listPublishedProducts } from '@/lib/db/catalog-repo'
+import { getPublicWebsiteSettings } from '@/lib/db/cms-repo'
 
 export const STORE_CACHE_TAG = 'nutb-store'
 
@@ -59,3 +59,10 @@ export const getCachedAllTestimonials = unstable_cache(
   ['nutb-all-testimonials'],
   { revalidate: 60, tags: [STORE_CACHE_TAG] }
 )
+
+export const getCachedProductBySlug = (slug: string) =>
+  unstable_cache(
+    async () => findPublishedProductBySlug(slug),
+    ['nutb-product-by-slug', slug],
+    { revalidate: 60, tags: [STORE_CACHE_TAG] }
+  )()

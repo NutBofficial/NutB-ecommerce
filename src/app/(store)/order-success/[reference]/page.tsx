@@ -8,7 +8,7 @@ import {
   wrap,
 } from '@/lib/ui/styles'
 import { SparkSvg } from '@/components/common/FigmaArtwork'
-import { findOrderByReference } from '@/repositories/order.repository'
+import { findOrderByReference } from '@/lib/db/order-repo'
 
 export const dynamic = 'force-dynamic'
 

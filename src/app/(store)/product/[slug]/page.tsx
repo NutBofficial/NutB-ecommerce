@@ -1,14 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { ProductDetailClient } from '@/components/products/ProductDetailClient'
-import {
-  findProductSlugRedirect,
-  findPublishedProductBySlug,
-  listPublishedProducts,
-} from '@/repositories/product.repository'
-import { listApprovedReviewsForProduct } from '@/repositories/settings.repository'
+import { getCachedAllProducts, getCachedProductBySlug } from '@/lib/cache/store-cache'
+import { findProductSlugRedirect } from '@/lib/db/catalog-repo'
+import { listApprovedReviewsForProduct } from '@/lib/db/cms-repo'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export async function generateMetadata({
   params,
@@ -16,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const product = await findPublishedProductBySlug(slug).catch(() => null)
+  const product = await getCachedProductBySlug(slug).catch(() => null)
   if (!product) return { title: 'Product Not Found' }
   return {
     title: product.seo_title || product.name,
@@ -36,7 +33,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const product = await findPublishedProductBySlug(slug)
+  const product = await getCachedProductBySlug(slug)
 
   if (!product) {
     const redirectedSlug = await findProductSlugRedirect(slug)
@@ -47,7 +44,7 @@ export default async function ProductPage({
   }
 
   const [allProducts, rawReviews] = await Promise.all([
-    listPublishedProducts({ limit: 4 }),
+    getCachedAllProducts().then((all) => all.slice(0, 4)),
     listApprovedReviewsForProduct(product.id).catch(() => []),
   ])
   const related = allProducts.filter((p) => p.id !== product.id).slice(0, 3)

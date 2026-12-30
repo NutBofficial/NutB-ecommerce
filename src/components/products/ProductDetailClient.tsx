@@ -18,7 +18,7 @@ import {
 import { useStore } from '@/components/common/StoreProvider'
 import { ProductShowcaseGrid } from '@/components/products/ProductShowcaseGrid'
 import { ProductReviews, type ProductReviewItem } from '@/components/products/ProductReviews'
-import type { ProductDTO } from '@/types'
+import type { ProductDTO } from '@/types/store'
 
 export function ProductDetailClient({
   product,
@@ -56,7 +56,7 @@ export function ProductDetailClient({
   }, [product.slug])
 
   return (
-    <section className={`${wrap} ${reveal} pt-24 pb-20`}>
+    <section className={`${wrap} pt-24 pb-20`}>
       <div className="grid items-start gap-8 md:grid-cols-2 lg:gap-12">
         <div className="space-y-3">
           <div className="group [&>div]:aspect-[1.1] sm:[&>div]:aspect-[1.2]">
@@ -67,6 +67,8 @@ export function ProductDetailClient({
                 tag={product.badge_tag}
                 color={product.card_bg_color}
                 imageUrl={primaryImage}
+                lazy={false}
+                sizes="(max-width: 768px) 360px, 520px"
               />
             ) : (
               <div className="relative aspect-[1.1] overflow-hidden rounded-[1.15rem] bg-ink sm:aspect-[1.2]">

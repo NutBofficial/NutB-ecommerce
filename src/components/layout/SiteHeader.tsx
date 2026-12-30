@@ -23,7 +23,7 @@ import {
   rupees,
 } from '@/components/common/FigmaArtwork'
 import { useStore } from '@/components/common/StoreProvider'
-import type { ProductDTO } from '@/types'
+import type { ProductDTO } from '@/types/store'
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -167,6 +167,8 @@ export function SiteHeader({ announcement }: { announcement?: string }) {
                 <Photo
                   src="/images/logo/NUTB-logo1.png"
                   alt="NUTB"
+                  lazy={false}
+                  sizes="160px"
                   className="w-[115px] object-contain sm:w-[120px]"
                 />
               </Link>

@@ -3,8 +3,8 @@ import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { display, eyebrow, rupees, wrap } from '@/lib/ui/styles'
 import { SparkSvg } from '@/components/common/FigmaArtwork'
-import { getCustomerSession } from '@/lib/auth/session'
-import { findOrderByReference } from '@/repositories/order.repository'
+import { getCustomerSession } from '@/lib/auth'
+import { findOrderByReference } from '@/lib/db/order-repo'
 
 export const dynamic = 'force-dynamic'
 
