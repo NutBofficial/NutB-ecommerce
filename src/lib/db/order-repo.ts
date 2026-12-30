@@ -253,6 +253,38 @@ export async function createOrderTransaction(input: {
   }>
 }) {
   return withTransaction(async (tx) => {
+    // Lock and deduct inventory rows in deterministic order before creating the order
+    // so concurrent purchases for the same stock item serialize cleanly without deadlocks.
+    if (input.deductInventoryImmediately && input.items.length > 0) {
+      const sortedItems = [...input.items].sort((a, b) => {
+        if (a.productId !== b.productId) return a.productId - b.productId
+        return (a.variantId ?? 0) - (b.variantId ?? 0)
+      })
+
+      for (const item of sortedItems) {
+        const invRow = await tx.queryOne<RowDataPacket & { id: number; stock_quantity: number }>(
+          `SELECT id, stock_quantity
+           FROM inventory
+           WHERE product_id = ? AND (variant_id <=> ?)
+           FOR UPDATE`,
+          [item.productId, item.variantId]
+        )
+        if (!invRow || Number(invRow.stock_quantity) < item.quantity) {
+          throw new Error(`Insufficient stock for ${item.productName}`)
+        }
+
+        const invRes = await tx.execute(
+          `UPDATE inventory
+           SET stock_quantity = stock_quantity - ?
+           WHERE id = ? AND stock_quantity >= ?`,
+          [item.quantity, invRow.id, item.quantity]
+        )
+        if (invRes.affectedRows === 0) {
+          throw new Error(`Insufficient stock for ${item.productName}`)
+        }
+      }
+    }
+
     const orderReference = generateOrderReference()
     const trackingToken = crypto.randomBytes(16).toString('hex')
 
@@ -315,20 +347,6 @@ export async function createOrderTransaction(input: {
         ) VALUES ${itemPlaceholders}`,
         itemParams
       )
-    }
-
-    for (const item of input.items) {
-      if (input.deductInventoryImmediately) {
-        const invRes = await tx.execute(
-          `UPDATE inventory
-           SET stock_quantity = stock_quantity - ?
-           WHERE product_id = ? AND (variant_id <=> ?) AND stock_quantity >= ?`,
-          [item.quantity, item.productId, item.variantId, item.quantity]
-        )
-        if (invRes.affectedRows === 0) {
-          throw new Error(`Insufficient stock for ${item.productName}`)
-        }
-      }
     }
 
     if (input.couponId) {

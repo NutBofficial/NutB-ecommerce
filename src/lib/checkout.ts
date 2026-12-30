@@ -1,9 +1,13 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { queryRows } from '@/lib/db/pool'
-import { validateCouponForSubtotal } from '@/lib/db/order-repo'
-import { calculateShippingFee } from '@/lib/db/order-repo'
-import { createOrderTransaction } from '@/lib/db/order-repo'
-import { createPaymentRecord, failOrderAndReleaseReservation } from '@/lib/db/order-repo'
+import {
+  calculateShippingFee,
+  createOrderTransaction,
+  createPaymentRecord,
+  failOrderAndReleaseReservation,
+  releaseExpiredRazorpayReservations,
+  validateCouponForSubtotal,
+} from '@/lib/db/order-repo'
 import { createAdminNotification } from '@/lib/db/cms-repo'
 import { createRazorpayOrder } from '@/lib/razorpay'
 import { getPublicWebsiteSettings } from '@/lib/db/cms-repo'
@@ -212,6 +216,10 @@ export async function processCheckout(input: {
   const shipping = await calculateShippingFee(afterDiscount)
   const taxAmount = 0
   const grandTotal = Math.round((afterDiscount + shipping.shippingAmount + taxAmount) * 100) / 100
+
+  // Release any expired unpaid Razorpay reservations on-demand (replaces cron job)
+  const expiryMinutes = Number(process.env.RESERVATION_EXPIRY_MINUTES || 15)
+  await releaseExpiredRazorpayReservations(expiryMinutes).catch(() => undefined)
 
   const { orderId, orderReference, trackingToken } = await createOrderTransaction({
     userId: input.userId,
