@@ -34,7 +34,7 @@ export default async function ContactPage() {
       <div className={`${wrap} grid min-h-[75vh] gap-8 pt-16 pb-20 md:grid-cols-[1fr_1.05fr] md:items-start md:gap-12 md:pt-22`}>
         <div>
           <p className={`${eyebrow} mb-3 text-honey`}>
-            <SparkSvg size={16} /> Get in touch
+            Get in touch
           </p>
           <h1 className={sectionTitle}>Contact us.</h1>
           <p className="mt-4 max-w-md leading-relaxed text-[#eef1ff]">{intro}</p>

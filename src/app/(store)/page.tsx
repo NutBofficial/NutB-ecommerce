@@ -149,7 +149,7 @@ export default async function HomePage() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className={`${eyebrow} mb-3 text-cobalt`}>
-                <SparkSvg size={16} /> The NUTB pantry
+              The NUTB pantry
               </p>
               <h2 className={sectionTitle}>Meet the crunch.</h2>
             </div>

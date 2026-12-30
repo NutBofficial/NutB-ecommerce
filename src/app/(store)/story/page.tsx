@@ -93,7 +93,7 @@ export default async function StoryPage() {
             <div>
               {settings.mix_eyebrow && (
                 <p className={`${eyebrow} mb-3 text-honey`}>
-                  <SparkSvg size={16} /> {settings.mix_eyebrow}
+                  {settings.mix_eyebrow}
                 </p>
               )}
               <h2 className={sectionTitle}>{settings.mix_heading}</h2>

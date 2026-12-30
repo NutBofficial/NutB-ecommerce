@@ -717,7 +717,7 @@ export function ServingIdeas({
       <div className={`${wrap} ${reveal} relative py-16 md:py-22`}>
         <div className="mb-10 flex flex-col items-center text-center">
           <p className={`${eyebrow} mb-3 justify-center text-cobalt`}>
-            <SparkSvg size={16} /> {servingInfo?.eyebrow || 'Serving ideas'}
+            {servingInfo?.eyebrow || 'Serving ideas'}
           </p>
           <h2 id="serving-title" className={sectionTitle}>
             {servingInfo?.heading || (
@@ -1068,7 +1068,7 @@ export function QuickFaq({
       >
         <div>
           <p className={`${eyebrow} mb-3 text-cobalt`}>
-            <SparkSvg size={16} /> {eyebrowText || 'The sweet details'}
+         {eyebrowText || 'The sweet details'}
           </p>
           <h2 id="quick-faq-title" className={sectionTitle}>
             {headingText || 'Good to know.'}
