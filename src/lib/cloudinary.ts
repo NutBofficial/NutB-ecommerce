@@ -45,7 +45,15 @@ export async function uploadToCloudinary(input: {
   const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials()
   const folder = input.folder || 'nutb'
   const timestamp = Math.floor(Date.now() / 1000)
-  const signature = signCloudinaryParams({ folder, timestamp }, apiSecret)
+  const shouldCompressImage =
+    input.resourceType === 'image' && input.buffer.length > 1024 * 1024
+  const transformation = shouldCompressImage ? 'w_1920,c_limit,q_auto:good,f_auto' : undefined
+
+  const signParams: Record<string, string | number> = { folder, timestamp }
+  if (transformation) {
+    signParams.transformation = transformation
+  }
+  const signature = signCloudinaryParams(signParams, apiSecret)
 
   const formData = new FormData()
   const blob = new Blob([new Uint8Array(input.buffer)], {
@@ -55,6 +63,9 @@ export async function uploadToCloudinary(input: {
   formData.append('api_key', apiKey)
   formData.append('timestamp', String(timestamp))
   formData.append('folder', folder)
+  if (transformation) {
+    formData.append('transformation', transformation)
+  }
   formData.append('signature', signature)
 
   const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${input.resourceType}/upload`

@@ -313,11 +313,21 @@ export default function AdminSiteSectionsPage() {
                   </label>
                 </div>
                 <label className="block text-xs font-bold">
-                  Founder Story / Bio
+                  Founder Story / Bio (English)
                   <textarea
                     rows={3}
                     value={values.founder_bio || ''}
                     onChange={(e) => setField('founder_bio', e.target.value)}
+                    className="mt-1 block w-full rounded-lg border border-ink/25 p-3 text-sm"
+                  />
+                </label>
+                <label className="block text-xs font-bold">
+                  Founder Story / Bio (Malayalam — മലയാളം)
+                  <textarea
+                    rows={3}
+                    value={values.founder_bio_ml || ''}
+                    onChange={(e) => setField('founder_bio_ml', e.target.value)}
+                    placeholder="Optional Malayalam translation for the Read More & language toggle..."
                     className="mt-1 block w-full rounded-lg border border-ink/25 p-3 text-sm"
                   />
                 </label>
@@ -337,6 +347,7 @@ export default function AdminSiteSectionsPage() {
                         'founder_name',
                         'founder_role',
                         'founder_bio',
+                        'founder_bio_ml',
                         'founder_image_url',
                       ],
                       'founder'
@@ -500,13 +511,18 @@ export default function AdminSiteSectionsPage() {
                     className="mt-1 block min-h-10 w-full rounded-lg border border-ink/25 px-3 text-sm"
                   />
                 </label>
+                <ImageUploader
+                  label="FAQ Section Image"
+                  value={values.faq_image_url || ''}
+                  onChange={(u) => setField('faq_image_url', u)}
+                />
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => saveKeys(['faq_eyebrow', 'faq_heading'], 'faq')}
+                  onClick={() => saveKeys(['faq_eyebrow', 'faq_heading', 'faq_image_url'], 'faq')}
                   className="rounded-full bg-cobalt px-6 py-2.5 text-sm font-extrabold text-white"
                 >
-                  {saving ? 'Saving...' : 'Save FAQ Heading'}
+                  {saving ? 'Saving...' : 'Save FAQ Section'}
                 </button>
               </div>
             )}

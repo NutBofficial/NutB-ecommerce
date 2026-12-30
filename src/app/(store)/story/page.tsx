@@ -48,6 +48,7 @@ export default async function StoryPage() {
     name: settings.founder_name,
     role: settings.founder_role,
     bio: settings.founder_bio,
+    bioMl: settings.founder_bio_ml,
     imageUrl: settings.founder_image_url,
   }
 
